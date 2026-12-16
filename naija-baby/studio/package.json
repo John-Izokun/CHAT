@@ -1,0 +1,19 @@
+{
+  "name": "naija-baby-studio",
+  "version": "1.0.0",
+  "description": "Low-poly Naija baby sitcom render studio (three.js + headless Chromium)",
+  "scripts": {
+    "art": "node render.cjs jobs/art.cjs",
+    "ep01": "node render.cjs jobs/ep01.cjs",
+    "animatic": "node make-animatic.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/lilita-one": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "three": "^0.170.0"
+  },
+  "private": true
+}

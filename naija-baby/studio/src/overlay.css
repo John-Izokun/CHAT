@@ -1,0 +1,76 @@
+/* TikTok "toy sitcom" overlay kit — captions, labels, timer, notifications */
+#overlay * { box-sizing: border-box; }
+
+/* 1–4 word subtitle, dead centre, white + dark soft outline, key word in yellow */
+.cap {
+  position: absolute; left: 0; right: 0; text-align: center;
+  font-family: 'Nunito', sans-serif; font-weight: 900;
+  color: #fff; letter-spacing: -0.01em; line-height: 1.05;
+  -webkit-text-stroke: calc(var(--s) * 0.12) #1b1b1f; paint-order: stroke fill;
+  text-shadow: 0 calc(var(--s) * 0.06) calc(var(--s) * 0.18) rgba(0,0,0,.55);
+  padding: 0 6%;
+}
+.cap b { color: #ffd23f; font-weight: 900; }
+
+/* chunky yellow title: "PLAN A", "YESTERDAY", "MEANWHILE" */
+.big {
+  position: absolute; left: 0; right: 0; text-align: center;
+  font-family: 'Lilita One', sans-serif; color: #ffd23f; letter-spacing: 0.01em;
+  -webkit-text-stroke: calc(var(--s) * 0.08) #3a2a06; paint-order: stroke fill;
+  text-shadow: 0 calc(var(--s) * 0.07) 0 #a8740a, 0 calc(var(--s) * 0.12) calc(var(--s) * 0.2) rgba(0,0,0,.45);
+}
+.big.green { color: #8df0a8; -webkit-text-stroke-color: #0d3d1f; text-shadow: 0 calc(var(--s) * 0.07) 0 #1f8a45, 0 calc(var(--s)*0.12) calc(var(--s)*0.2) rgba(0,0,0,.45); }
+.big.red { color: #ff5a4a; -webkit-text-stroke-color: #3d0606; text-shadow: 0 calc(var(--s) * 0.07) 0 #8a1010, 0 calc(var(--s)*0.12) calc(var(--s)*0.2) rgba(0,0,0,.45); }
+
+/* countdown pill: "MAMA DEY COME IN 9:44" */
+.timer {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  background: #18181c; border-radius: calc(var(--s) * 0.35); color: #fff; text-align: center;
+  padding: calc(var(--s) * 0.12) calc(var(--s) * 0.55) calc(var(--s) * 0.08);
+  box-shadow: 0 calc(var(--s)*0.08) calc(var(--s)*0.25) rgba(0,0,0,.35);
+  font-family: 'Nunito', sans-serif; font-weight: 900;
+}
+.timer .t1 { font-size: calc(var(--s) * 0.3); color: #ffd23f; letter-spacing: .04em; }
+.timer .t2 { font-size: calc(var(--s) * 0.95); line-height: 1; }
+.timer.red { background: #e0262b; }
+.timer.red .t1 { color: #fff; }
+
+/* phone notification card */
+.notif {
+  position: absolute; left: 4%; right: 4%; background: rgba(250,250,252,.97);
+  border-radius: calc(var(--s) * 0.38); padding: calc(var(--s) * 0.3) calc(var(--s) * 0.35);
+  display: flex; gap: calc(var(--s) * 0.3); align-items: center;
+  box-shadow: 0 calc(var(--s)*0.1) calc(var(--s)*0.4) rgba(0,0,0,.28);
+  font-family: system-ui, 'DejaVu Sans', sans-serif; color: #111;
+}
+.notif .ic { width: calc(var(--s)*0.95); height: calc(var(--s)*0.95); border-radius: calc(var(--s)*0.24); background: #25d366; flex: none; display:grid; place-items:center; }
+.notif .ic i { width: 56%; height: 48%; background:#fff; border-radius: 40%; display:block; }
+.notif .who { font-weight: 700; font-size: calc(var(--s) * 0.36); }
+.notif .msg { font-size: calc(var(--s) * 0.32); margin-top: calc(var(--s)*0.05); }
+.notif .now { margin-left: auto; align-self: flex-start; font-size: calc(var(--s) * 0.26); color: #888; }
+
+/* yellow pill label with arrow (CTA / name tags) */
+.pill {
+  position: absolute; transform: translate(-50%, -100%);
+  background: #ffd23f; color: #1b1b1f; border: calc(var(--s)*0.05) solid #1b1b1f; border-radius: 999px;
+  font-family: 'Nunito', sans-serif; font-weight: 900; white-space: nowrap;
+  padding: calc(var(--s)*0.08) calc(var(--s)*0.35); font-size: calc(var(--s)*0.38);
+  box-shadow: 0 calc(var(--s)*0.06) 0 rgba(0,0,0,.25);
+}
+.pill small { display:block; font-weight: 800; font-size: 0.62em; opacity: .75; margin-top: -0.1em; }
+.pill:after { content:''; position:absolute; left:50%; bottom: calc(var(--s) * -0.22); transform: translateX(-50%);
+  border: calc(var(--s)*0.14) solid transparent; border-top-color: #1b1b1f; }
+
+/* emoji-style reaction stickers drawn with CSS so they match the flat look */
+.fx { position: absolute; transform: translate(-50%, -50%); font-family: 'Noto Color Emoji', sans-serif; line-height: 1; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
+
+.vignette { position:absolute; inset:0; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.35) 100%); }
+.flash { position:absolute; inset:0; background: rgba(255,255,255,.35); }
+.sheet-title { position:absolute; left: 3%; top: 3%; font-family:'Lilita One'; color:#2a1a10; }
+.sheet-title span { display:block; font-family:'Nunito'; font-weight:800; color:#7a5a40; font-size: .42em; margin-top: .2em; }
+.tag { position:absolute; transform: translateX(-50%); text-align:center; font-family:'Nunito'; font-weight:900; color:#2a1a10; white-space: nowrap; }
+.tag span { display:block; font-weight:800; color:#8a6a50; font-size:.62em; }
+.badge { position:absolute; transform: translateX(-50%); font-family:'Lilita One'; padding: .1em .55em; border-radius: 999px; color:#fff; }
+.badge.poor { background:#c0392b; } .badge.rich { background:#c99a1e; } .badge.spirit { background:#5b1a7a; }
+.sheet-title.light { color: #f6e7d6; } .sheet-title.light span { color: #c99a86; }
+.tag em.badge { position: static; transform: none; display: inline-block; font-style: normal; font-size: .62em; margin-top: .35em; }

@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Oga Pikin Studio</title>
+<style>
+  @font-face { font-family: 'Nunito'; font-weight: 900; src: url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2); }
+  @font-face { font-family: 'Nunito'; font-weight: 800; src: url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2); }
+  @font-face { font-family: 'Lilita One'; src: url(node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2); }
+  html, body { margin: 0; background: #000; }
+  #frame { position: relative; overflow: hidden; }
+  #frame canvas { display: block; }
+  #overlay { position: absolute; inset: 0; pointer-events: none; }
+</style>
+<link rel="stylesheet" href="src/overlay.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./node_modules/three/build/three.module.js",
+  "three/addons/": "./node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="frame"><div id="overlay"></div></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
