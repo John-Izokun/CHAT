@@ -43,7 +43,7 @@ function room({ w, d, h, wall, lower, wainscotH = 1.0, floor, ceil = '#f6f1e6', 
 }
 
 // ------------------------------------------------------------------ POOR
-export function poorHouse() {
+export function poorHouse(o = {}) {
   const w = 6, d = 5, h = 3;
   const g = room({
     w, d, h, wainscotH: 1.1,
@@ -71,6 +71,7 @@ export function poorHouse() {
     x.fillStyle = '#1f6f3f'; x.font = `900 ${S * 0.072}px Nunito, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.save(); x.scale(1, 4); x.fillText("GOD'S TIME IS THE BEST", S / 2, S / 8); x.restore();
   }, '#c9a35a'); plaque.position.set(-1.3, 2.62, -d / 2 + 0.03); g.add(plaque);
+  if (o.junior) return juniorParlour(g, w, d, h);
   // TV on a low stand + DVD player
   const stand = P.woodTable(0.9, 0.5, 0.5, '#6b3a1e'); stand.position.set(0.3, 0, -d / 2 + 0.35); g.add(stand);
   const tv = P.crtTV(); tv.position.set(0.3, 0.53, -d / 2 + 0.38); g.add(tv);
@@ -101,6 +102,71 @@ export function poorHouse() {
     center: [-0.3, 0, 0.9], pot: [2.2, 0, -1.25], potFront: [1.75, 0, -0.65], door: [-2.6, 0, 1.4], tv: [0.3, 0, -1.9],
     chair: [-2.25, 0, -0.55], chair2: [0.85, 0, -1.25], mat: [-1.75, 0, 1.05],
   } };
+}
+
+// Episode 1 (Junior) layout: TV under the window, Papa's sofa facing it, kitchen corner right,
+// open floor centre-right for the quiz, generator in the back-left corner.
+function juniorParlour(g, w, d, h) {
+  const stand = P.woodTable(1.1, 0.55, 0.45, '#6b3a1e'); stand.position.set(-1.3, 0, -d / 2 + 0.4); g.add(stand);
+  const tv = P.boxTV(P.footballTex()); tv.position.set(-1.3, 0.48, -d / 2 + 0.42); tv.name = 'tv'; g.add(tv);
+  const so = P.poorSofa(2.0); so.position.set(-1.3, 0, 0.55); so.rotation.y = Math.PI; so.name = 'sofa'; g.add(so);
+  const side = P.woodTable(0.45, 0.45, 0.5, '#7a4a26'); side.position.set(-2.65, 0, 0.6); g.add(side);
+  const flask = group('flask', [mesh(lowCyl(0.08, 0.08, 0.3, 8), mat('#d8382c', { rough: 0.4 }), [0, 0.15, 0]), mesh(lowCyl(0.06, 0.08, 0.06, 8), mat('#f2f2f2'), [0, 0.33, 0])]);
+  flask.position.set(-2.65, 0.53, 0.6); g.add(flask);
+  const gen = P.generator(); gen.position.set(-2.45, 0, -1.6); gen.rotation.y = 0.5; gen.name = 'generator'; g.add(gen);
+  const cloth = P.clothCover(0.78, 0.66, 0.6); cloth.position.set(-2.45, 0, -1.6); cloth.rotation.y = 0.5; cloth.name = 'genCloth'; cloth.visible = false; g.add(cloth);
+  const fan = P.standingFan(); fan.position.set(0.6, 0, -2.0); fan.rotation.y = -0.2; g.add(fan);
+  const chair = P.plasticChair('#f4f4f0'); chair.position.set(2.55, 0, 1.55); chair.rotation.y = -2.2; g.add(chair);
+  // kitchen corner
+  const stove = P.kerosineStove(); stove.position.set(2.2, 0, -1.25); g.add(stove);
+  const pot = P.soupPot(7); pot.position.set(2.2, 0.3, -1.25); pot.name = 'pot'; g.add(pot);
+  const jc = P.jerrycan(); jc.position.set(1.55, 0, -1.95); jc.rotation.y = 0.3; jc.name = 'jerrycan'; g.add(jc);
+  const bk = P.bucket(); bk.position.set(2.65, 0, -0.45); g.add(bk);
+  const shelf = P.woodTable(0.7, 0.4, 0.9, '#7a4a26'); shelf.position.set(2.7, 0, -2.25); g.add(shelf);
+  [['#f3efe6', 0], ['#1d4fa0', 0.18], ['#d8382c', -0.18]].forEach(([c, x]) => g.add(mesh(lowCyl(0.12, 0.09, 0.06, 10), mat(c), [2.7 + x, 0.96, -2.25])));
+  const bulb = P.hangingBulb(0.5); bulb.position.set(0.2, h, 0.2); g.add(bulb);
+  const ptLight = new THREE.PointLight('#ffe2a8', 2.2, 7, 1.5); ptLight.position.set(0.2, h - 0.65, 0.2); g.add(ptLight);
+  const door = mesh(new THREE.BoxGeometry(0.06, 2.2, 1.0), mat('#3a2a1e'), [-w / 2 + 0.06, 1.1, 1.6]); g.add(door);
+  const lace = P.curtain(1.0, 2.0, mat('#f4c9d6', { opacity: 0.9, side: THREE.DoubleSide }));
+  lace.rotation.y = Math.PI / 2; lace.position.set(-w / 2 + 0.12, 2.2, 1.6); g.add(lace);
+  return { group: g, marks: {
+    sofa: [-1.3, 0, 0.6], tv: [-1.3, 0, -1.9], stove: [2.2, 0, -1.25], cook: [1.55, 0, -0.75], gen: [-2.45, 0, -1.6],
+    quizJ: [0.55, 0, 0.95], quizW: [1.25, 0, 0.95], quizA: [2.05, 0, 0.35], quizM: [-0.2, 0, 0.35], jerry: [1.55, 0, -1.95], door: [-2.6, 0, 1.6],
+  } };
+}
+
+// Outside the house: dirt compound, face-me-I-face-you facade, road in front, Papa's Corolla.
+export function compound() {
+  const g = group('compound');
+  const ground = mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshStandardMaterial({ map: P.tex.dirt([10, 7]), color: '#ffe2bd', roughness: 1 }), [0, 0, 0], [-Math.PI / 2, 0, 0]);
+  ground.castShadow = false; g.add(ground);
+  const road = mesh(new THREE.PlaneGeometry(60, 4.2), mat('#55565a', { flat: false, rough: 0.95 }), [0, 0.01, 5.2], [-Math.PI / 2, 0, 0]); road.castShadow = false; g.add(road);
+  for (let i = 0; i < 12; i++) g.add(mesh(new THREE.PlaneGeometry(1.4, 0.14), mat('#f2c418', { flat: false }), [-24 + i * 4.2, 0.02, 5.2], [-Math.PI / 2, 0, 0], 1, false));
+  // house facade
+  const wallT = P.tex.stainedWall('#c6e3d7');
+  const fac = mesh(new THREE.BoxGeometry(11, 3.2, 0.4), new THREE.MeshStandardMaterial({ map: wallT, roughness: 0.95 }), [0, 1.6, -3]); g.add(fac);
+  g.add(mesh(new THREE.BoxGeometry(11.02, 1.0, 0.42), mat('#4f9a8a'), [0, 0.5, -3]));
+  const roof = mesh(new THREE.BoxGeometry(11.8, 0.12, 2.6), new THREE.MeshStandardMaterial({ map: patternTex((x, S) => { x.fillStyle = '#8d9196'; x.fillRect(0, 0, S, S); for (let i = 0; i < S; i += 16) { x.fillStyle = 'rgba(0,0,0,0.2)'; x.fillRect(i, 0, 5, S); } x.fillStyle = 'rgba(140,70,30,0.35)'; x.fillRect(S * 0.6, 0, S * 0.2, S); }, [6, 1]), roughness: 0.6, metalness: 0.3 }), [0, 3.45, -2.4], [0.18, 0, 0]);
+  g.add(roof);
+  const door = mesh(new THREE.BoxGeometry(1.0, 2.2, 0.06), mat('#6b3a1e'), [-1.6, 1.1, -2.77]); g.add(door);
+  for (const x of [-4, 0.6, 3.6]) { const wb = P.windowBars(1.3, 1.1); wb.position.set(x, 1.75, -2.78); g.add(wb); }
+  g.add(mesh(new THREE.BoxGeometry(1.6, 0.12, 1.2), mat('#a0a0a0'), [-1.6, 0.06, -2.3]));
+  // dressing: washing line, palm, pole, generator, chicken, bucket
+  const wl = P.washingLine(4); wl.position.set(3.4, 2.2, -1.2); g.add(wl);
+  const palm = P.pottedPalm(3.2); palm.children[0].visible = false; palm.scale.setScalar(1.5); palm.position.set(-6.2, 0, -1.2); g.add(palm);
+  g.add(mesh(lowCyl(0.1, 0.12, 7, 6), mat('#6a5a4a'), [6.5, 3.5, 3.1]));
+  g.add(mesh(new THREE.BoxGeometry(1.6, 0.12, 0.12), mat('#6a5a4a'), [6.5, 6.6, 3.1]));
+  const gen = P.generator(); gen.position.set(4.9, 0, -2.2); gen.scale.setScalar(1.3); g.add(gen);
+  const ck = P.chicken(); ck.position.set(-0.5, 0, 2.7); ck.rotation.y = -0.9; ck.scale.setScalar(0.9); g.add(ck);
+  const bk = P.bucket(); bk.position.set(-3.1, 0, -2.2); g.add(bk);
+  const car = P.corolla(); car.position.set(-3.2, 0, 1.4); car.rotation.y = Math.PI / 2; car.name = 'corolla'; g.add(car);
+  const R = rng(5);
+  for (let i = 0; i < 6; i++) for (const s of [-1, 1]) {
+    const hh = 3 + R() * 2;
+    g.add(mesh(blob(5, hh, 4, { round: 0.06, seg: 2 }), mat(['#f2d48a', '#f4b6a6', '#e8e2d0', '#c6d98a'][i % 4]), [s * (9 + i * 5.2), hh / 2, -3.5 - R() * 2]));
+  }
+  for (let i = 0; i < 8; i++) g.add(mesh(blob(4, 3 + R() * 2, 4, { round: 0.06, seg: 2 }), mat(['#e8e2d0', '#9fd3c7', '#f2e6b8'][i % 3]), [-20 + i * 5.5, 1.8, 11.5]));
+  return { group: g, marks: { door: [-1.6, 0, -2.0], front: [0, 0, 0], corolla: [-3.2, 0, 1.4], stop: [2.2, 0, 4.9] } };
 }
 
 // ------------------------------------------------------------------ RICH
@@ -259,4 +325,4 @@ export function street() {
   return { group: g, marks: { walk: [-5.5, 0.18, 0], road: [0, 0, 0] } };
 }
 
-export const SETS = { poorHouse, mansion, cave, street };
+export const SETS = { poorHouse, parlour: () => poorHouse({ junior: true }), mansion, cave, street, compound };

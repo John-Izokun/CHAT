@@ -3,6 +3,7 @@ import { render, dispose } from './stage.js';
 import { SHOTS } from './shots.js';
 import { CAST } from './characters.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import './anim.js';
 
 function esc(s) { return String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
 // *word* -> yellow highlight

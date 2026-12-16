@@ -476,3 +476,203 @@ export function danfo() {
 }
 
 export { GOLD };
+
+// ---------- episode 1 (Junior) props ----------
+/** Football broadcast drawn on a canvas: green pitch, red vs blue dots, scoreboard bug. */
+export function footballTex(score = 'MUN 0 - 4', minute = "88'") {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 384;
+  const x = c.getContext('2d'), W = 512, H = 384;
+  for (let i = 0; i < 10; i++) { x.fillStyle = i % 2 ? '#2f8f3a' : '#37a043'; x.fillRect(i * W / 10, 0, W / 10, H); }
+  x.strokeStyle = 'rgba(255,255,255,0.85)'; x.lineWidth = 4;
+  x.strokeRect(20, 60, W - 40, H - 80); x.beginPath(); x.moveTo(W / 2, 60); x.lineTo(W / 2, H - 20); x.stroke();
+  x.beginPath(); x.arc(W / 2, H / 2 + 20, 46, 0, 7); x.stroke();
+  x.strokeRect(W - 110, H / 2 - 50, 90, 140);
+  const R = rng(77);
+  for (let i = 0; i < 9; i++) { x.fillStyle = '#d8101e'; x.beginPath(); x.arc(60 + R() * 300, 90 + R() * 260, 9, 0, 7); x.fill(); }
+  for (let i = 0; i < 9; i++) { x.fillStyle = '#7fc4ff'; x.beginPath(); x.arc(200 + R() * 290, 90 + R() * 260, 9, 0, 7); x.fill(); }
+  x.fillStyle = '#ffffff'; x.beginPath(); x.arc(W - 70, H / 2 + 10, 6, 0, 7); x.fill();
+  // scoreboard bug
+  x.fillStyle = '#0d0d12'; x.fillRect(14, 12, 300, 40);
+  x.fillStyle = '#d8101e'; x.fillRect(14, 12, 10, 40);
+  x.fillStyle = '#fff'; x.font = '900 28px Nunito, sans-serif'; x.textBaseline = 'middle'; x.fillText(score, 34, 33);
+  x.fillStyle = '#ffd400'; x.fillRect(240, 12, 74, 40); x.fillStyle = '#111'; x.fillText(minute, 252, 33);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/** Bigger box TV with a named screen we can swap textures on. */
+export function boxTV(screenTex) {
+  const body = mat('#34333a', { rough: 0.5 });
+  const scr = new THREE.MeshStandardMaterial({ map: screenTex, emissive: '#ffffff', emissiveMap: screenTex, emissiveIntensity: 0.75, roughness: 0.3 });
+  const screen = mesh(new THREE.PlaneGeometry(0.8, 0.58), scr, [-0.06, 0.4, 0.372], [0, 0, 0], 1, false);
+  screen.name = 'screen';
+  return group('boxTV', [
+    mesh(blob(1.06, 0.78, 0.68, { round: 0.22, seg: 2, jitter: 0.004 }), body, [0, 0.4, 0]),
+    mesh(blob(0.92, 0.7, 0.05, { round: 0.25, seg: 2, jitter: 0 }), mat('#1d1c21'), [-0.06, 0.4, 0.33]),
+    screen,
+    mesh(new THREE.BoxGeometry(0.1, 0.5, 0.02), mat('#26252a'), [0.45, 0.4, 0.34]),
+    mesh(lowCyl(0.022, 0.022, 0.03, 6), mat('#c9c9c9'), [0.45, 0.52, 0.355], [Math.PI / 2, 0, 0]),
+    mesh(lowCyl(0.022, 0.022, 0.03, 6), mat('#c9c9c9'), [0.45, 0.42, 0.355], [Math.PI / 2, 0, 0]),
+    mesh(lowSphere(0.06, 0), mat('#2a2a2e'), [0, 0.82, 0]),
+    mesh(lowCyl(0.007, 0.007, 0.6, 4), mat('#d0d0d0', { metal: 0.6, rough: 0.3 }), [-0.15, 1.05, 0], [0, 0, 0.5]),
+    mesh(lowCyl(0.007, 0.007, 0.6, 4), mat('#d0d0d0', { metal: 0.6, rough: 0.3 }), [0.15, 1.05, 0], [0, 0, -0.5]),
+    mesh(new THREE.BoxGeometry(0.12, 0.04, 0.12), mat('#999'), [-0.15, 1.33, 0], [0, 0, 0.5]),
+  ]);
+}
+
+/** Tired parlour sofa: faded fabric, a patch, gaffer tape, one sad cushion. */
+export function poorSofa(w = 2.0) {
+  const fab = mat('#ffffff', { map: patternTex((x, S) => {
+    x.fillStyle = '#7d4b3b'; x.fillRect(0, 0, S, S);
+    const R = rng(61);
+    for (let i = 0; i < 26; i++) { x.fillStyle = 'rgba(240,200,150,0.18)'; x.beginPath(); x.ellipse(R() * S, R() * S, 14, 8, R() * 3, 0, 7); x.fill(); }
+    for (let i = 0; i < 300; i++) { x.fillStyle = `rgba(0,0,0,${R() * 0.08})`; x.fillRect(R() * S, R() * S, 3, 3); }
+  }, [2, 1]), rough: 0.9 });
+  const g = sofa(w, '#7d4b3b', mat('#3a2414'));
+  g.traverse(o => { if (o.isMesh && o.material.color && o.material.color.getHexString() === '7d4b3b') o.material = fab; });
+  g.add(mesh(new THREE.BoxGeometry(0.34, 0.012, 0.3), mat('#3c6aa8'), [0.45, 0.635, 0.12], [0, 0.2, 0], 1, false));
+  g.add(mesh(new THREE.BoxGeometry(0.5, 0.012, 0.07), mat('#9a9a96', { rough: 0.4 }), [-0.5, 0.64, 0.05], [0, -0.5, 0], 1, false));
+  g.add(mesh(new THREE.BoxGeometry(0.07, 0.4, 0.012), mat('#9a9a96', { rough: 0.4 }), [w / 2 - 0.05, 0.75, 0.47], [0, 0, 0.3], 1, false));
+  g.add(mesh(blob(0.42, 0.36, 0.14, { round: 0.5, seg: 2, seed: 7 }), mat('#e8b04a'), [-w / 2 + 0.4, 0.82, -0.12], [-0.25, 0.3, 0.2]));
+  return g;
+}
+
+function plateTex(text, sub = 'LAGOS') {
+  const t = patternTex((x, S) => {
+    x.fillStyle = '#f6f6f2'; x.fillRect(0, 0, S, S);
+    x.strokeStyle = '#1f6f3f'; x.lineWidth = 10; x.strokeRect(4, 4, S - 8, S - 8);
+    x.fillStyle = '#1f6f3f'; x.font = `900 ${S * 0.16}px Nunito, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(sub, S / 2, S * 0.2);
+    x.fillStyle = '#c8102e'; x.font = `900 ${S * 0.3}px Nunito, sans-serif`; x.fillText(text, S / 2, S * 0.62);
+  }, [1, 1], 256);
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  return t;
+}
+
+function wheel(r, wdt, hub = '#b9bdc2', capMissing = false) {
+  const g = group('wheel', [mesh(lowCyl(r, r, wdt, 12), mat('#1b1b1d', { rough: 0.8 }), [0, 0, 0], [0, 0, Math.PI / 2])]);
+  if (!capMissing) {
+    for (const sx of [-1, 1]) g.add(mesh(lowCyl(r * 0.6, r * 0.6, 0.02, 8), mat(hub, { metal: 0.6, rough: 0.35 }), [sx * (wdt / 2 + 0.005), 0, 0], [0, 0, Math.PI / 2]));
+  } else {
+    for (const sx of [-1, 1]) g.add(mesh(lowCyl(r * 0.35, r * 0.35, 0.02, 6), mat('#4a4a4a'), [sx * (wdt / 2 + 0.005), 0, 0], [0, 0, Math.PI / 2]));
+  }
+  // a notch so rotation reads on screen
+  g.add(mesh(new THREE.BoxGeometry(wdt + 0.03, 0.05, r * 0.9), mat('#2c2c30'), [0, 0, r * 0.1]));
+  return g;
+}
+
+/** Big black boxy G-class style SUV (generic, no badges). Length along +z (front). Named parts: wheels, doorL, doorR. */
+export function gWagon(o = {}) {
+  const paint = mat(o.color || '#eeeff1', { rough: 0.25, metal: 0.2 });
+  const chrome = mat('#d9dde2', { rough: 0.15, metal: 0.95 });
+  const glass = mat('#1b2836', { rough: 0.05, metal: 0.5 });
+  const g = group('gwagon');
+  const W = 2.05, L = 4.3, R = 0.46;
+  g.add(mesh(blob(W, 1.05, L, { round: 0.1, seg: 2, jitter: 0.004, seed: 3 }), paint, [0, R + 0.5, 0]));
+  g.add(mesh(blob(W - 0.06, 0.95, L - 1.35, { round: 0.06, seg: 2, jitter: 0.002, seed: 4 }), glass, [0, R + 1.5, -0.42]));
+  g.add(mesh(new THREE.BoxGeometry(W - 0.02, 0.08, L - 1.3), paint, [0, R + 2.0, -0.42]));
+  // pillars
+  for (const sx of [-1, 1]) for (const z of [0.98, 0.0, -0.9, -1.86]) g.add(mesh(new THREE.BoxGeometry(0.06, 0.92, 0.14), paint, [sx * (W / 2 - 0.02), R + 1.5, z]));
+  g.add(mesh(new THREE.BoxGeometry(W - 0.1, 0.92, 0.1), paint, [0, R + 1.5, 1.02]));
+  // grille, headlights, bumpers, step
+  g.add(mesh(new THREE.BoxGeometry(1.2, 0.42, 0.06), mat('#0a0a0b'), [0, R + 0.72, L / 2 + 0.01]));
+  for (let i = 0; i < 3; i++) g.add(mesh(new THREE.BoxGeometry(1.15, 0.03, 0.04), chrome, [0, R + 0.62 + i * 0.1, L / 2 + 0.04]));
+  for (const sx of [-1, 1]) {
+    g.add(mesh(lowCyl(0.17, 0.17, 0.08, 12), chrome, [sx * 0.8, R + 0.74, L / 2 + 0.02], [Math.PI / 2, 0, 0]));
+    g.add(mesh(new THREE.CircleGeometry(0.13, 12), new THREE.MeshStandardMaterial({ color: '#fffbe8', emissive: '#fff4c8', emissiveIntensity: 0.6 }), [sx * 0.8, R + 0.74, L / 2 + 0.065], [0, 0, 0], 1, false));
+    g.add(mesh(new THREE.BoxGeometry(0.12, 0.3, 0.04), mat('#b21a1a', { emissive: '#5a0000', ei: 0.4 }), [sx * 0.9, R + 0.75, -L / 2 - 0.01]));
+    g.add(mesh(new THREE.BoxGeometry(0.16, 0.06, L - 1.4), mat('#1e1f22'), [sx * (W / 2 + 0.06), R + 0.08, 0]));
+    g.add(mesh(new THREE.BoxGeometry(0.06, 0.12, 0.22), paint, [sx * (W / 2 + 0.05), R + 1.2, 1.15]));
+  }
+  g.add(mesh(new THREE.BoxGeometry(W - 0.1, 0.16, 0.16), mat('#1e1f22'), [0, R + 0.24, L / 2 + 0.05]));
+  g.add(mesh(new THREE.BoxGeometry(W - 0.1, 0.16, 0.16), mat('#1e1f22'), [0, R + 0.24, -L / 2 - 0.05]));
+  // spare wheel on the back door
+  const spare = wheel(0.42, 0.26); spare.rotation.y = Math.PI / 2; spare.position.set(0, R + 0.95, -L / 2 - 0.16); g.add(spare);
+  g.add(mesh(new THREE.CircleGeometry(0.26, 12), chrome, [0, R + 0.95, -L / 2 - 0.3], [0, Math.PI, 0], 1, false));
+  // plates (a small joke: it's a hire car)
+  const pl = new THREE.MeshStandardMaterial({ map: plateTex(o.plate || 'HIRE 247'), roughness: 0.5 });
+  g.add(mesh(new THREE.PlaneGeometry(0.62, 0.3), pl, [0, R + 0.32, L / 2 + 0.14], [0, 0, 0], 1, false));
+  g.add(mesh(new THREE.PlaneGeometry(0.62, 0.3), pl, [0, R + 0.38, -L / 2 - 0.14], [0, Math.PI, 0], 1, false));
+  // doors as pivots on the front edge (rotate y to open)
+  for (const sx of [-1, 1]) {
+    const door = group(sx > 0 ? 'doorL' : 'doorR', [mesh(new THREE.BoxGeometry(0.06, 0.98, 1.0), paint, [0, 0, -0.5])]);
+    door.position.set(sx * (W / 2 + 0.02), R + 0.92, 0.95);
+    g.add(door);
+  }
+  const wheels = [];
+  for (const [x, z] of [[1, 1.35], [-1, 1.35], [1, -1.3], [-1, -1.3]]) { const wh = wheel(R, 0.34); wh.position.set(x * (W / 2 - 0.12), R, z); g.add(wh); wheels.push(wh); }
+  g.userData.wheels = wheels; g.userData.wheelR = R;
+  return g;
+}
+
+/** Papa's tired grey saloon car. Named: bumperRear (falls off), wheels. */
+export function corolla(o = {}) {
+  const paint = mat(o.color || '#8f9499', { rough: 0.35, metal: 0.35 });
+  const glass = mat('#2a3a48', { rough: 0.08, metal: 0.4 });
+  const g = group('corolla');
+  const W = 1.82, L = 4.1, R = 0.36;
+  g.add(mesh(blob(W, 0.62, L, { round: 0.32, seg: 3, jitter: 0.01, seed: 8 }), paint, [0, R + 0.32, 0]));
+  g.add(mesh(blob(W - 0.12, 0.62, 2.0, { round: 0.32, seg: 3, jitter: 0.008, seed: 9, taperTop: 0.25 }), glass, [0, R + 0.86, -0.25]));
+  g.add(mesh(blob(W - 0.3, 0.1, 1.45, { round: 0.4, seg: 2, seed: 10 }), paint, [0, R + 1.16, -0.3]));
+  // rust + dent patches
+  g.add(mesh(new THREE.CircleGeometry(0.16, 7), mat('#8a5a32'), [W / 2 + 0.005, R + 0.25, -1.4], [0, Math.PI / 2, 0], 1, false));
+  g.add(mesh(new THREE.CircleGeometry(0.11, 6), mat('#7a4a2a'), [-W / 2 - 0.005, R + 0.35, 0.9], [0, -Math.PI / 2, 0], 1, false));
+  for (const sx of [-1, 1]) {
+    g.add(mesh(new THREE.BoxGeometry(0.3, 0.14, 0.04), new THREE.MeshStandardMaterial({ color: '#fff4d0', emissive: '#6a5a30', emissiveIntensity: 0.3 }), [sx * 0.62, R + 0.42, L / 2 - 0.02]));
+    g.add(mesh(new THREE.BoxGeometry(0.3, 0.14, 0.04), mat('#9a1515'), [sx * 0.62, R + 0.45, -L / 2 + 0.02]));
+  }
+  g.add(mesh(new THREE.BoxGeometry(W - 0.1, 0.16, 0.14), mat('#5d6166'), [0, R + 0.1, L / 2]));
+  const bumper = mesh(new THREE.BoxGeometry(W - 0.1, 0.16, 0.14), mat('#5d6166'), [0, R + 0.1, -L / 2]);
+  bumper.name = 'bumperRear';
+  g.add(bumper);
+  const pl = new THREE.MeshStandardMaterial({ map: plateTex(o.plate || 'KJA 04'), roughness: 0.5 });
+  g.add(mesh(new THREE.PlaneGeometry(0.5, 0.24), pl, [0, R + 0.3, L / 2 + 0.075], [0, 0, 0], 1, false));
+  bumper.add(mesh(new THREE.PlaneGeometry(0.5, 0.24), pl, [0, 0.17, -0.075], [0, Math.PI, 0], 1, false));
+  const wheels = [];
+  for (const [x, z, miss] of [[1, 1.3, false], [-1, 1.3, true], [1, -1.3, false], [-1, -1.3, false]]) { const wh = wheel(R, 0.28, '#b9bdc2', miss); wh.position.set(x * (W / 2 - 0.1), R, z); g.add(wh); wheels.push(wh); }
+  g.userData.wheels = wheels; g.userData.wheelR = R;
+  return g;
+}
+
+/** Ankara cloth thrown over something (generator → "side table"). */
+export function clothCover(w = 0.75, h = 0.7, d = 0.55) {
+  const m = mat('#ffffff', { map: ankara(['#2a8a4a', '#f2a51a', '#d8382c', '#fff3d6', '#1c4fa1'], 'leaves', [1.5, 1.5], 91) });
+  return group('cloth', [
+    mesh(blob(w, h, d, { round: 0.25, seg: 3, jitter: 0.02, seed: 92, taperTop: -0.06 }), m, [0, h / 2, 0]),
+    mesh(lowCyl(0.06, 0.08, 0.22, 7), mat('#f2f2f2'), [0.1, h + 0.11, 0]),
+    mesh(blob(0.14, 0.08, 0.14, { round: 0.6, seg: 2 }), mat('#e8402c'), [0.1, h + 0.26, 0]),
+  ]);
+}
+
+export function sprayCan() {
+  return group('spray', [
+    mesh(lowCyl(0.05, 0.05, 0.22, 8), mat('#2a8ad8', { rough: 0.3, metal: 0.4 }), [0, 0.11, 0]),
+    mesh(lowCyl(0.03, 0.045, 0.05, 8), mat('#f2f2f2'), [0, 0.245, 0]),
+    mesh(new THREE.BoxGeometry(0.02, 0.02, 0.03), mat('#111'), [0, 0.27, 0.025]),
+  ]);
+}
+
+export function mist(n = 14, s = 1) {
+  const g = group('mist');
+  const R = rng(17);
+  for (let i = 0; i < n; i++) {
+    const m = mesh(new THREE.IcosahedronGeometry((0.06 + R() * 0.08) * s, 0), new THREE.MeshStandardMaterial({ color: '#e9f6ff', transparent: true, opacity: 0.45, depthWrite: false, flatShading: true }), [R() * 0.6 * s, (R() - 0.3) * 0.25 * s, (R() - 0.5) * 0.3 * s], [R(), R(), 0], 1, false);
+    g.add(m);
+  }
+  return g;
+}
+
+export function spoon(s = 1) {
+  return group('spoon', [
+    mesh(lowCyl(0.012 * s, 0.012 * s, 0.42 * s, 5), mat('#9a6a3a'), [0, 0.0, 0]),
+    mesh(blob(0.08 * s, 0.02 * s, 0.1 * s, { round: 0.6, seg: 2 }), mat('#9a6a3a'), [0, -0.22 * s, 0.02]),
+  ]);
+}
+
+export function washingLine(len = 4) {
+  const g = group('washline', [mesh(lowCyl(0.006, 0.006, len, 4), mat('#eeeeee'), [0, 0, 0], [0, 0, Math.PI / 2])]);
+  for (const sx of [-1, 1]) g.add(mesh(lowCyl(0.04, 0.05, 2.2, 6), mat('#6a5a4a'), [sx * len / 2, -1.1, 0]));
+  const cols = ['#f4f1e8', '#d8382c', '#1c4fa1', '#f2a51a', '#f4f1e8'];
+  cols.forEach((c, i) => g.add(mesh(blob(0.42, 0.5, 0.03, { round: 0.3, seg: 2, seed: i + 5 }), mat(c), [-len / 2 + 0.6 + i * 0.75, -0.27, 0], [0, 0, (i % 2 - 0.5) * 0.08])));
+  return g;
+}

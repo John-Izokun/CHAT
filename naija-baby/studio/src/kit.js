@@ -199,6 +199,7 @@ function drawFace(x, S, f) {
     expr = 'chill', browColor = '#1b120c', blush = true, shine = true,
     eyeGap = 0.21, eyeY = 0.50, eyeColor = '#0d0d0f', eyeGlow = null,
     mouth = 'small', chalk = null, browY = 0.37, browSize = 1, mustache = false, beard = false, lipColor = '#3a1a14',
+    talk = 0, blink = false,
   } = f;
   const cx = S / 2, L = cx - S * eyeGap, Rr = cx + S * eyeGap;
   const rr = (X, Y, W, H, r) => { x.beginPath(); x.roundRect(X - W / 2, Y - H / 2, W, H, r); x.fill(); };
@@ -253,7 +254,10 @@ function drawFace(x, S, f) {
   const ey = S * eyeY;
   x.fillStyle = eyeColor;
   const glow = () => { if (eyeGlow) { x.shadowColor = eyeGlow; x.shadowBlur = S * 0.06; } };
-  switch (expr) {
+  if (blink) {
+    x.strokeStyle = eyeColor; x.lineWidth = S * 0.03; x.lineCap = 'round';
+    for (const ex of [L, Rr]) { x.beginPath(); x.moveTo(ex - S * 0.08, ey + S * 0.01); x.quadraticCurveTo(ex, ey + S * 0.035, ex + S * 0.08, ey + S * 0.01); x.stroke(); }
+  } else switch (expr) {
     case 'shock': case 'scream':
       for (const ex of [L, Rr]) { glow(); x.beginPath(); x.ellipse(ex, ey, S * 0.09, S * 0.1, 0, 0, 7); x.fill(); x.shadowBlur = 0;
         x.fillStyle = '#ffffff'; x.beginPath(); x.arc(ex + S * 0.025, ey - S * 0.03, S * 0.018, 0, 7); x.fill(); x.fillStyle = eyeColor; }
@@ -301,8 +305,16 @@ function drawFace(x, S, f) {
   // mouth
   x.fillStyle = lipColor;
   const my = S * 0.83;
-  const m = { shock: 'o', scream: 'scream', happy: 'smile', angry: 'frown', cry: 'wobble', evil: 'grin', worried: 'wobble', smug: 'smirk' }[expr] || mouth;
-  if (m === 'o') { x.beginPath(); x.ellipse(cx, my, S * 0.03, S * 0.04, 0, 0, 7); x.fill(); }
+  const m = talk ? 'talk' : ({ shock: 'o', scream: 'scream', happy: 'smile', angry: 'frown', cry: 'wobble', evil: 'grin', worried: 'wobble', smug: 'smirk' }[expr] || mouth);
+  if (m === 'talk') {
+    const big = talk >= 2 || expr === 'scream' || expr === 'shock';
+    const mw = S * (big ? 0.085 : 0.06), mh = S * (big ? 0.075 : 0.04);
+    x.fillStyle = '#2a0d0a'; x.beginPath(); x.ellipse(cx, my + S * 0.01, mw, mh, 0, 0, 7); x.fill();
+    x.fillStyle = '#c94a4a'; x.beginPath(); x.ellipse(cx, my + S * 0.01 + mh * 0.5, mw * 0.6, mh * 0.38, 0, 0, 7); x.fill();
+    if (big) { x.fillStyle = '#f4efe4'; x.fillRect(cx - mw * 0.6, my + S * 0.01 - mh * 0.92, mw * 1.2, mh * 0.28); }
+    x.strokeStyle = lipColor; x.lineWidth = S * 0.012; x.beginPath(); x.ellipse(cx, my + S * 0.01, mw, mh, 0, 0, 7); x.stroke();
+  }
+  else if (m === 'o') { x.beginPath(); x.ellipse(cx, my, S * 0.03, S * 0.04, 0, 0, 7); x.fill(); }
   else if (m === 'scream') { x.beginPath(); x.ellipse(cx, my + S * 0.02, S * 0.08, S * 0.07, 0, 0, 7); x.fill(); x.fillStyle = '#d9534f'; x.beginPath(); x.ellipse(cx, my + S * 0.06, S * 0.05, S * 0.025, 0, 0, 7); x.fill(); x.fillStyle = '#fff'; x.fillRect(cx - S * 0.05, my - S * 0.045, S * 0.1, S * 0.02); }
   else if (m === 'smile') { x.strokeStyle = lipColor; x.lineWidth = S * 0.022; x.lineCap = 'round'; x.beginPath(); x.arc(cx, my - S * 0.03, S * 0.05, Math.PI * 0.2, Math.PI * 0.8); x.stroke(); }
   else if (m === 'grin') { x.beginPath(); x.moveTo(cx - S * 0.1, my - S * 0.02); x.quadraticCurveTo(cx, my + S * 0.08, cx + S * 0.1, my - S * 0.02); x.closePath(); x.fill(); x.fillStyle = '#f2ead8'; for (let i = -2; i <= 2; i++) x.fillRect(cx + i * S * 0.035 - S * 0.012, my - S * 0.015, S * 0.024, S * 0.025); }
@@ -325,6 +337,14 @@ function drawFace(x, S, f) {
 export function setFace(head, face = {}) {
   const old = head.getObjectByName('faceDecal');
   if (old) { head.remove(old); old.geometry.dispose(); old.material.map?.dispose(); old.material.dispose(); }
+  const m = makeFaceDecal(head, face);
+  head.add(m);
+  head.userData.face = face;
+  return m;
+}
+
+/** Build (but don't attach) a face decal mesh for this head. */
+export function makeFaceDecal(head, face = {}) {
   const [w, h, d] = head.userData.dims;
   const size = 512;
   const c = document.createElement('canvas'); c.width = c.height = size;
@@ -342,8 +362,6 @@ export function setFace(head, face = {}) {
     emissive: face.eyeGlow ? 0xffffff : 0x000000, emissiveMap: face.eyeGlow ? tex : null, emissiveIntensity: face.eyeGlow ? 0.6 : 0,
   }));
   m.name = 'faceDecal'; m.renderOrder = 2;
-  head.add(m);
-  head.userData.face = face;
   return m;
 }
 

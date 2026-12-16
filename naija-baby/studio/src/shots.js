@@ -2,17 +2,19 @@
 import * as THREE from 'three';
 import { addLights, cam } from './stage.js';
 import { CAST, pose, face, slipper as slipperProp } from './characters.js';
-import { mat, mesh } from './kit.js';
+import { mat, mesh, blob } from './kit.js';
 import { SETS } from './sets.js';
 import * as P from './props.js';
 
-const PROPS = {
+export const PROPS = {
   bone: () => P.bone(1.4), goat: () => P.goat(), basket: () => P.marketBasket(1), pot: () => P.soupPot(7), potEmpty: () => P.soupPot(0),
   potSlippers: () => { const g = P.soupPot(0); for (let i = 0; i < 6; i++) { const b = mesh(new THREE.BoxGeometry(0.07, 0.03, 0.08), mat('#2f6fd6'), [Math.cos(i) * 0.12, 0.23, Math.sin(i * 1.7) * 0.12], [0, i, 0]); g.add(b); } return g; },
   chicken: () => P.chicken(), plasticChair: () => P.plasticChair(), slipper: () => slipperProp('#2f6fd6', '#f2f2f2', 1.4),
   meat: () => mesh(new THREE.DodecahedronGeometry(0.06, 0), mat('#6b3418'), [0, 0, 0], [0.3, 0.5, 0], [1.2, 0.8, 1]),
   sweet: () => { const g = new THREE.Group(); g.add(mesh(new THREE.IcosahedronGeometry(0.04, 0), mat('#ff3a5a', { rough: 0.3 }))); g.add(mesh(new THREE.ConeGeometry(0.03, 0.05, 4), mat('#ff3a5a'), [0.06, 0, 0], [0, 0, Math.PI / 2])); g.add(mesh(new THREE.ConeGeometry(0.03, 0.05, 4), mat('#ff3a5a'), [-0.06, 0, 0], [0, 0, -Math.PI / 2])); return g; },
   phone: () => { const g = new THREE.Group(); g.add(mesh(new THREE.BoxGeometry(0.16, 0.012, 0.3), mat('#151515', { rough: 0.3 }))); g.add(mesh(new THREE.PlaneGeometry(0.14, 0.27), new THREE.MeshBasicMaterial({ color: '#6fb6ff' }), [0, 0.007, 0], [-Math.PI / 2, 0, 0])); return g; },
+  rag: () => mesh(blob(0.2, 0.06, 0.16, { round: 0.5, seg: 2, seed: 3 }), mat('#f2c418')), redSlipper: () => slipperProp('#d8382c', '#ffffff', 1.7), jerrycan: () => P.jerrycan(),
+  gwagon: () => P.gWagon(), corolla: () => P.corolla(), spray: () => P.sprayCan(), spoon: () => P.spoon(), mist: () => P.mist(),
   naira: () => { const g = new THREE.Group(); g.add(mesh(new THREE.BoxGeometry(0.16, 0.005, 0.08), mat('#c9a35a'))); g.add(mesh(lowSphereSafe(), mat('#ff3a5a'), [0.12, 0.02, 0])); return g; },
   smoke: () => { const g = new THREE.Group(); for (let i = 0; i < 9; i++) { const m = mesh(new THREE.IcosahedronGeometry(0.35 + (i % 3) * 0.12, 0), new THREE.MeshStandardMaterial({ color: '#f4f0ea', transparent: true, opacity: 0.55, flatShading: true, roughness: 1, depthWrite: false }), [Math.cos(i * 0.7) * 0.5, 0.3 + (i % 4) * 0.25, Math.sin(i * 1.3) * 0.4], [i, i, 0], 1, false); g.add(m); } return g; },
 };
@@ -43,10 +45,10 @@ export const SHOTS = {
     const scene = new THREE.Scene();
     const S = SETS[p.set]();
     scene.add(S.group);
-    const preset = p.lights || { poorHouse: 'warm', mansion: 'mansion', cave: 'cave', street: 'outdoor' }[p.set];
-    addLights(scene, preset, { keyPos: p.keyPos || (p.set === 'poorHouse' ? [-2.5, 6, 5] : [3, 7, 5]), fires: S.fires, shadowSize: 8 });
+    const preset = p.lights || { poorHouse: 'warm', parlour: 'warm', mansion: 'mansion', cave: 'cave', street: 'outdoor', compound: 'outdoor' }[p.set];
+    addLights(scene, preset, { keyPos: p.keyPos || ((p.set === 'poorHouse' || p.set === 'parlour') ? [-2.5, 6, 5] : [3, 7, 5]), fires: S.fires, shadowSize: 8 });
     if (p.set === 'cave') { scene.background = new THREE.Color('#0d0505'); scene.fog = new THREE.Fog('#1a0606', 7, 16); }
-    if (p.set === 'street') { scene.background = new THREE.Color('#bfe3ff'); scene.fog = new THREE.Fog('#d8eefc', 25, 60); }
+    if (p.set === 'street' || p.set === 'compound') { scene.background = new THREE.Color('#bfe3ff'); scene.fog = new THREE.Fog('#d8eefc', 25, 60); }
     const at = (a) => (typeof a.at === 'string' ? S.marks[a.at] : a.at) || [0, 0, 0];
     for (const a of p.actors || []) {
       const ch = CAST[a.who](a.opts || {});

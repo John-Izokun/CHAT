@@ -179,6 +179,17 @@ export function pose(ch, name) {
     wave: () => { armR.rotation.set(0, 0, -2.6); },
     cast: () => { armL.rotation.set(-1.2, 0, 0.6); armR.rotation.set(-1.2, 0, -0.6); },
     fists: () => { armL.rotation.set(-0.5, 0, 0.5); armR.rotation.set(-0.5, 0, -0.5); },
+    phoneEar: () => { armR.rotation.set(-0.25, 0, -2.95); },
+    phoneFace: () => { armR.rotation.set(-1.25, 0, 0.35); },
+    stir: () => { armR.rotation.set(-1.0, 0, -0.05); },
+    belly: () => { armL.rotation.set(-0.75, 0, -0.25); armR.rotation.set(-0.75, 0, 0.25); },
+    wipe: () => { armR.rotation.set(-1.1, 0, 0.1); armL.rotation.set(-0.4, 0, 0.3); },
+    spray: () => { armR.rotation.set(-1.9, 0, -0.3); },
+    push: () => { armL.rotation.set(-1.45, 0, 0.1); armR.rotation.set(-1.45, 0, -0.1); },
+    clap: () => { armL.rotation.set(-1.3, 0, -0.35); armR.rotation.set(-1.3, 0, 0.35); },
+    think: () => { armR.rotation.set(-1.9, 0, 0.55); },
+    present: () => { armL.rotation.set(-0.7, 0, 0.9); armR.rotation.set(-0.7, 0, -0.9); },
+    sofaArms: () => { armL.rotation.set(-0.35, 0, 0.55); armR.rotation.set(-0.35, 0, -0.55); },
   };
   (P[name] || P.idle)();
   ch.userData.pose = name;
@@ -234,8 +245,19 @@ function adultBase(o) {
   const S = mat(skin);
   const root = group('adult');
   const shoeM = shoeColor ? mat(shoeColor) : shoes;
-  const legTop = 0.08 + legLen;
-  if (!dress) {
+  const sit = o.sit || 0; // seat height: builds bent legs (thighs forward, shins down)
+  const legTop = sit ? sit : 0.08 + legLen;
+  if (sit && !dress) {
+    for (const sx of [-1, 1]) {
+      const shoe = mesh(blob(0.22, 0.08, 0.32, { round: 0.4, seed: seed + 1, flatBottom: true }), shoeM, [sx * 0.15, 0.04, 0.6]);
+      shoe.name = 'shoe';
+      root.add(shoe);
+      root.add(mesh(blob(0.26, 0.25, 0.6, { round: 0.32, seed: seed + 3 }), pants, [sx * 0.15, legTop - 0.02, 0.24]));
+      const shin = legTop - 0.12;
+      root.add(mesh(blob(0.17, shin, 0.18, { round: 0.3, seed: seed + 2 }), shortsLen ? S : pants, [sx * 0.15, 0.06 + shin / 2, 0.5]));
+    }
+    root.add(mesh(blob(torsoW * 0.98 + hips, 0.3, 0.42 + hips * 0.4, { round: 0.35, seed: seed + 4 }), pants, [0, legTop + 0.08, 0.02]));
+  } else if (!dress) {
     for (const sx of [-1, 1]) {
       const shoe = mesh(blob(0.22, 0.08, 0.32, { round: 0.4, seed: seed + 1, flatBottom: true }), shoeM, [sx * 0.14, 0.04, 0.04]);
       shoe.name = 'shoe';
@@ -364,11 +386,19 @@ export function papa(o = {}) {
     [[0.3, 0.42, 10], [0.62, 0.6, 7], [0.45, 0.78, 5]].forEach(([a, b, r]) => { x.beginPath(); x.arc(a * S, b * S, r, 0, 7); x.fill(); });
     x.fillStyle = 'rgba(200,170,90,0.25)'; x.beginPath(); x.arc(S * 0.7, S * 0.3, 18, 0, 7); x.fill();
   }) });
-  const ch = adultBase({ skin, shirt: singlet, pants: mat('#a68a5b'), shoeColor: '#2f6fd6', belly: 1.0, hips: 0.06,
-    torsoW: 0.62, shortsLen: 0.36, sleeveLen: 0, seed: 41, headRound: 0.58 });
+  // red football jersey (no badge) for match days
+  const jersey = mat('#ffffff', { map: patternTex((x, S) => {
+    x.fillStyle = '#d0101e'; x.fillRect(0, 0, S, S);
+    x.fillStyle = 'rgba(0,0,0,0.10)'; for (let i = 0; i < S; i += 16) x.fillRect(i, 0, 6, S);
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, S, 14);
+    x.fillStyle = '#111'; x.fillRect(0, 14, S, 5);
+  }) });
+  const ch = adultBase({ skin, shirt: o.jersey ? jersey : singlet, pants: mat(o.jersey ? '#f4f4f0' : '#a68a5b'), shoeColor: '#2f6fd6', belly: 1.0, hips: 0.06,
+    torsoW: 0.62, shortsLen: 0.36, sleeveLen: o.jersey ? 0.2 : 0, seed: 41, headRound: 0.58, sit: o.sit });
   const { head, torso, armL, armR } = ch.userData.rig;
-  // singlet straps: bare shoulders
-  ch.add(mesh(blob(0.24, 0.14, 0.06, { round: 0.6 }), mat(skin), [0, ch.userData.top - 0.05, 0.17], [0.25, 0, 0]));
+  // singlet straps: bare shoulders / jersey collar
+  if (!o.jersey) ch.add(mesh(blob(0.24, 0.14, 0.06, { round: 0.6 }), mat(skin), [0, ch.userData.top - 0.05, 0.17], [0.25, 0, 0]));
+  else ch.add(mesh(new THREE.TorusGeometry(0.12, 0.025, 4, 12), mat('#ffffff'), [0, ch.userData.top + 0.01, 0.01], [Math.PI / 2, 0, 0]));
   // rubber slipper straps
   ch.children.filter(k => k.name === 'shoe').forEach(s => s.add(mesh(new THREE.TorusGeometry(0.065, 0.018, 4, 8, Math.PI), mat('#f2f2f2'), [0, 0.03, 0.04], [0, Math.PI / 2, 0])));
   // bald-head top shine
@@ -546,4 +576,46 @@ export function babaJuju(o = {}) {
   return ch;
 }
 
-export const CAST = { chidi, tobi, papa, mama, chief, madam, witch, babaJuju };
+/** WESLEY — the London cousin. Little navy blazer, white collar + red tie, round glasses, Union Jack nappy. */
+export function wesley(o = {}) {
+  const blazer = mat('#ffffff', { map: patternTex((x, S) => {
+    x.fillStyle = '#1d2a55'; x.fillRect(0, 0, S, S);
+    // white shirt V and red tie down the middle
+    x.fillStyle = '#f6f6f2'; x.beginPath(); x.moveTo(S * 0.33, 0); x.lineTo(S * 0.67, 0); x.lineTo(S * 0.5, S * 0.62); x.fill();
+    x.fillStyle = '#c8102e'; x.beginPath(); x.moveTo(S * 0.46, S * 0.05); x.lineTo(S * 0.54, S * 0.05); x.lineTo(S * 0.56, S * 0.45); x.lineTo(S * 0.5, S * 0.55); x.lineTo(S * 0.44, S * 0.45); x.fill();
+    x.fillStyle = '#e2b13c'; for (const yy of [0.62, 0.8]) { x.beginPath(); x.arc(S * 0.56, S * yy, 8, 0, 7); x.fill(); }
+    x.fillStyle = '#c8a24a'; x.fillRect(S * 0.12, S * 0.3, S * 0.14, 6); // pocket square line
+  }) });
+  const flag = mat('#ffffff', { map: patternTex((x, S) => {
+    x.fillStyle = '#123a8c'; x.fillRect(0, 0, S, S);
+    x.lineCap = 'butt';
+    x.strokeStyle = '#ffffff'; x.lineWidth = S * 0.12; x.beginPath(); x.moveTo(0, 0); x.lineTo(S, S); x.moveTo(S, 0); x.lineTo(0, S); x.stroke();
+    x.strokeStyle = '#c8102e'; x.lineWidth = S * 0.04; x.beginPath(); x.moveTo(0, 0); x.lineTo(S, S); x.moveTo(S, 0); x.lineTo(0, S); x.stroke();
+    x.fillStyle = '#ffffff'; x.fillRect(S * 0.4, 0, S * 0.2, S); x.fillRect(0, S * 0.4, S, S * 0.2);
+    x.fillStyle = '#c8102e'; x.fillRect(S * 0.44, 0, S * 0.12, S); x.fillRect(0, S * 0.44, S, S * 0.12);
+  }, [1.5, 1]) });
+  const ch = babyBase({ skin: '#7a4a2e', tee: blazer, diaper: flag, seed: 141 });
+  const { head } = ch.userData.rig;
+  // neat low cut with a side part
+  head.add(mesh(blob(0.64, 0.16, 0.52, { round: 0.6, seed: 142 }), mat('#17100b'), [0, 0.23, -0.03]));
+  head.add(mesh(new THREE.BoxGeometry(0.2, 0.012, 0.03), mat('#6b4a32'), [0.12, 0.31, 0.12], [0.3, 0.2, 0.15]));
+  // round glasses
+  const gl = group('glasses');
+  for (const sx of [-1, 1]) {
+    gl.add(mesh(new THREE.TorusGeometry(0.085, 0.012, 4, 14), mat('#1a1a1a', { rough: 0.3 }), [sx * 0.125, 0, 0]));
+    gl.add(mesh(new THREE.CircleGeometry(0.08, 14), new THREE.MeshStandardMaterial({ color: '#cfe6ff', transparent: true, opacity: 0.22, roughness: 0.05 }), [sx * 0.125, 0, 0.002], [0, 0, 0], 1, false));
+  }
+  gl.add(mesh(new THREE.BoxGeometry(0.07, 0.014, 0.014), mat('#1a1a1a'), [0, 0.01, 0]));
+  stick(head, gl, 0, 0.03, 0.03);
+  ch.userData.faceBase = { eyeGap: 0.2, eyeY: 0.53, browY: 0.38, browSize: 0.8 };
+  face(ch, o.expr || 'smug');
+  pose(ch, o.pose || 'idle');
+  ch.name = 'wesley';
+  return ch;
+}
+
+export function junior(o = {}) { const c = chidi(o); c.name = 'junior'; return c; }
+export function aunty(o = {}) { const c = madam(o); c.name = 'aunty'; return c; }
+
+export const CAST = { chidi, junior, tobi, wesley, papa, mama, chief, madam, aunty, witch, babaJuju };
+export { hold };

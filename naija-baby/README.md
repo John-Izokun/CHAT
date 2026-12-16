@@ -1,6 +1,12 @@
 # OGA PIKIN: a Naija baby sitcom kit
 
-A low-poly 3D baby sitcom in the style of the reference TikToks: faceted toy characters, warm lighting, a cheap-house set, captions that pop one phrase at a time and a countdown timer. The characters, world and jokes are our own. The baby, **Chidi**, talks Nigerian Pidgin.
+A low-poly 3D baby sitcom in the style of the reference TikToks: faceted toy characters, warm lighting, a cheap-house set, captions that pop one phrase at a time and a countdown timer. The characters, world and jokes are our own. The baby, **Junior**, talks loud Lagos Pidgin.
+
+## ▶ Episode 1 is a finished video
+
+**[`art/video/ep01_london_people_don_land.mp4`](art/video/ep01_london_people_don_land.mp4)**: "London People Don Land". It runs 1:59, is vertical 1080×1920, fully animated and voiced, with captions, SFX and music.
+
+Mama's rich sister arrives from London in a G-Wagon with her "gifted" son Wesley. A maths battle breaks out, and Junior cheats with his phone, until the phone spells "necessary" out loud. Then it turns out the G-Wagon was hired. The script with timecodes is in [`story/EP01_LONDON_PEOPLE_DON_LAND.md`](story/EP01_LONDON_PEOPLE_DON_LAND.md).
 
 ## What's here
 
@@ -8,7 +14,10 @@ A low-poly 3D baby sitcom in the style of the reference TikToks: faceted toy cha
 |---|---|
 | `STYLE_GUIDE.md` | Breakdown of the reference style: format, geometry, face recipe, lighting, camera, captions/timer, story formula. |
 | `story/SERIES_BIBLE.md` | Show logline, worlds (poor house, mansion, juju cave, street), cast bios and catchphrases, running arcs, 7 episode ideas, Pidgin glossary. |
-| `story/EP01_WHO_CHOP_MAMA_MEAT.md` | Full Episode 1 script with timecodes, voice direction and SFX. |
+| `story/EP01_LONDON_PEOPLE_DON_LAND.md` | **Episode 1** (the video): logline, cast and voices, beats, timed Pidgin script, glossary. |
+| `art/video/` | The rendered Episode 1 MP4. |
+| `studio/episodes/ep01_junior.cjs` | Episode 1 as data: every line, actor placement, camera move, gesture, overlay and sound cue. |
+| `story/EP01_WHO_CHOP_MAMA_MEAT.md` | An earlier pilot script ("Who Chop Mama Meat", baby then called Chidi), with its storyboard and silent animatic. |
 | `art/characters/` | Cast lineup, 8 character cards, Chidi expression sheet, poor family, rich family, spirit world. |
 | `art/environments/` | Poor parlour, kitchen corner, mansion parlour, red juju cave, Lagos street. |
 | `art/storyboard/` | 44 Episode 1 frames at 1080×1920 with captions burned in, a contact sheet, and a **silent** 62 s animatic. |
@@ -19,11 +28,31 @@ A low-poly 3D baby sitcom in the style of the reference TikToks: faceted toy cha
 
 | Poor side | Rich side | Spirit side |
 |---|---|---|
-| **Chidi** – the baby. Unbothered, schemes in Pidgin. | **Tobi** – rich baby in a mini agbada, gold diaper and shades. | **Baba Juju** – native doctor in the red cave. Takes ₦50 and a sweet. |
-| **Papa** – bald, big belly, singlet with holes, rubber slippers. | **Chief** – agbada, coral beads, horsetail whisk. | **Mama Jazz** – the village witch. Glowing red eyes, owl, broom. |
-| **Mama** – big belly, Ankara wrapper and head tie, slipper always in hand. | **Madam** – gold gele, aso-oke, designer bag. | |
+| **Junior** (was Chidi) – the baby. Knit tam, gold chain, loud "NAWA O!". A real Lagos boy who schemes and cheats in Pidgin. | **Wesley** – the London cousin. Blazer, tie, glasses, Union Jack nappy. Good at maths, just slow. **Tobi** – the Lagos rich baby in a mini agbada and gold diaper. | **Baba Juju** – native doctor in the red cave. Takes ₦50 and a sweet. |
+| **Papa** – bald, big belly, Man U jersey (or a singlet with holes). Drives a grey 2004 Corolla. | **Chief** – agbada, coral beads, horsetail whisk. | **Mama Jazz** – the village witch. Glowing red eyes, owl, broom. |
+| **Mama** – big belly, Ankara wrapper and head tie, slipper always in hand. | **Aunty Bisi / Madam** – Mama's sister. Gele, shades, designer bag. Two years in London and now "British". | |
 
-## Rendering
+## Making the animated episode (voices → mix → video)
+
+Requirements: Node 18+, ffmpeg, Python 3 with `numpy` and `edge-tts` (`pip install edge-tts numpy`), and Playwright with Chromium.
+
+```bash
+cd studio
+npm install
+npm run voices          # TTS for every line -> build/ep01_junior/timeline.json (lip-sync, captions, timing)
+npm run mix             # cue sheet + synthesized SFX + afrobeat bed + voices -> build/ep01_junior/mix.wav
+npm run video:preview   # quick check: one half-size still per line -> build/ep01_junior/preview/
+npm run video           # every frame at 1080x1920 + mux -> build/ep01_junior/ep01_junior.mp4
+```
+
+A full render is about 2,850 frames and takes roughly half an hour on 4 CPU cores with no GPU.
+
+- **Voices:** by default these are free Microsoft neural voices: Nigerian (Abeo and Ezinne), British (Hollie and Oliver) and others. Each character's voice, speed, pitch and effect (`loud`, `deep`, `tv`, `phone`, `robot`) is set in `VOICES` at the top of the episode file.
+- **Fish Audio voices:** to use your own Fish Audio voices or clones, set `FISH_API_KEY` in the environment and add `fish: '<model id>'` to the matching `VOICES` entry. Then rerun `voices`, `mix` and `video`. Lip-sync and timing follow the new audio automatically, and captions are spread evenly across each line because Fish does not return word timings.
+- **The episode file** (`episodes/ep01_junior.cjs`) is plain data. Each shot has a `set`, `actors` (who, where, opts, held props), `lines`, and camera keys `[time, pos, look, fov, 'cut'|'move']`. It also has `acts` (pose, expression or turn at a time), `tracks` (walks, car drives, bumper falls), `overlays` (big titles, timer, scoreboard, phone screen, notification, pills, emoji), `sfx` and `music` (`groove`, `tense`, `hype`, `flex` or `off`). Times can refer to lines: `'L1'` is when line 1 starts, `'L1e+0.2'` is 0.2 s after it ends, and `'E'` is the end of the shot.
+- **Engine:** `src/anim.js` drives the animation. It blends poses, lip-syncs from the audio level, and adds talking head-nods, blinks, breathing and walk bobs. It also moves the camera with automatic cuts, shakes and handheld drift, and makes the captions pop.
+
+## Rendering the stills
 
 Requirements: Node 18+, ffmpeg, and Playwright with Chromium (`npm i -g playwright && npx playwright install chromium` if you don't have them).
 
@@ -37,6 +66,8 @@ npm run animatic                 # stitches frames → art/storyboard/ep01_anima
 ```
 
 A 1080×1920 frame takes about 2 s on CPU (SwiftShader). It is faster on a GPU machine.
+
+The stills pipeline (`render.cjs` and `jobs/*.cjs`) still uses the earlier names: the baby is `chidi` and the aunty is `madam`. `CAST` also has `junior`, `wesley` and `aunty`, which the video episode uses.
 
 ### How it's built
 

@@ -74,3 +74,21 @@
 .badge.poor { background:#c0392b; } .badge.rich { background:#c99a1e; } .badge.spirit { background:#5b1a7a; }
 .sheet-title.light { color: #f6e7d6; } .sheet-title.light span { color: #c99a86; }
 .tag em.badge { position: static; transform: none; display: inline-block; font-style: normal; font-size: .62em; margin-top: .35em; }
+
+/* quiz scoreboard variant of the timer pill */
+.timer.score { background: #1f6f3f; }
+.timer.score .t1 { color: #fff; }
+.timer.score .t2 { color: #ffd23f; }
+
+/* Junior's phone (cheat screen) */
+.phone {
+  position: absolute; width: calc(var(--s) * 4.1); background: #121216; border-radius: calc(var(--s) * 0.5);
+  padding: calc(var(--s) * 0.16) calc(var(--s) * 0.16) calc(var(--s) * 0.3); border: calc(var(--s) * 0.07) solid #3a3a42;
+  box-shadow: 0 calc(var(--s)*0.15) calc(var(--s)*0.5) rgba(0,0,0,.45);
+}
+.phone .scr { background: linear-gradient(#20324a, #0c1522); border-radius: calc(var(--s) * 0.34); padding: calc(var(--s) * 0.3) calc(var(--s) * 0.28); color: #fff; font-family: 'Nunito', sans-serif; }
+.phone .app { font-size: calc(var(--s) * 0.27); font-weight: 800; color: #8fb3d9; letter-spacing: .02em; }
+.phone .q { font-size: calc(var(--s) * 0.42); font-weight: 900; margin-top: calc(var(--s) * 0.12); line-height: 1.1; }
+.phone .a { font-size: calc(var(--s) * 0.72); font-weight: 900; color: #ffd23f; margin-top: calc(var(--s) * 0.12); min-height: calc(var(--s) * 0.8); }
+.phone b { color: #ffd23f; }
+.phone .dots { color: #8fb3d9; }

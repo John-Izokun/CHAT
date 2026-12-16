@@ -1,0 +1,123 @@
+#!/usr/bin/env node
+// Voices -> timeline. Generates every spoken line (cached), cleans and trims it, lays the lines
+// out shot by shot, and writes build/<ep>/timeline.json with word timings and mouth levels per frame.
+// Then calls audio/mix.py to mix voices + SFX + music into build/<ep>/mix.wav.
+// Usage: node build-audio.cjs episodes/ep01_junior.cjs
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { execFileSync } = require('child_process');
+
+const epFile = path.resolve(process.argv[2] || 'episodes/ep01_junior.cjs');
+const ep = require(epFile);
+const name = path.basename(epFile, '.cjs');
+const BUILD = path.resolve(__dirname, 'build', name);
+const CACHE = path.resolve(__dirname, 'build', 'voice-cache');
+fs.mkdirSync(path.join(BUILD, 'lines'), { recursive: true });
+fs.mkdirSync(CACHE, { recursive: true });
+const SR = 48000, FPS = ep.fps || 24;
+
+const plain = (t) => t.replace(/[*()]/g, '').replace(/"/g, '').replace(/\s+/g, ' ').trim();
+const FX = {
+  base: 'highpass=f=70,acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=2',
+  loud: 'equalizer=f=180:t=q:w=1:g=2,equalizer=f=3200:t=q:w=1.2:g=3',
+  deep: 'asetrate=48000*0.93,aresample=48000,atempo=1.0753',
+  tv: 'highpass=f=320,lowpass=f=4800,aecho=0.8:0.4:35:0.2',
+  phone: 'highpass=f=450,lowpass=f=3300,acrusher=bits=10:mix=0.25',
+  robot: 'aecho=0.8:0.9:9|17:0.45|0.3,highpass=f=220,lowpass=f=6000',
+  whisper: 'highpass=f=300,volume=0.45',
+};
+
+// 1) collect TTS jobs
+const lines = [];
+for (const s of ep.shots) s.lines?.forEach((l, i) => {
+  const v = { ...ep.voices[l.who] };
+  if (l.whisper) { v.rate = '-8%'; v.volume = '+0%'; }
+  const text = plain(l.text);
+  const key = crypto.createHash('md5').update(JSON.stringify([text, v.voice, v.rate, v.pitch, v.volume, v.fish || ''])).digest('hex').slice(0, 12);
+  lines.push({ shot: s.id, i, line: l, v, text, key, mp3: path.join(CACHE, key + '.mp3'), words: path.join(CACHE, key + '.json') });
+});
+const todo = lines.filter(l => !fs.existsSync(l.mp3) || !fs.existsSync(l.words));
+if (todo.length) {
+  const jf = path.join(BUILD, 'tts-jobs.json');
+  fs.writeFileSync(jf, JSON.stringify(todo.map(l => ({ text: l.text, voice: l.v.voice, rate: l.v.rate, pitch: l.v.pitch, volume: l.v.volume, fish: l.v.fish, mp3: l.mp3, words: l.words }))));
+  execFileSync('python3', [path.join(__dirname, 'audio', 'tts.py'), jf], { stdio: 'inherit' });
+}
+
+// 2) clean, trim silence, measure, mouth envelope
+function decode(file, filters) {
+  return execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-af', filters, '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-'], { maxBuffer: 1 << 28 });
+}
+function writeWav(file, f32) {
+  const n = f32.length, b = Buffer.alloc(44 + n * 2);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(SR, 24); b.writeUInt32LE(SR * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) b.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(f32[i] * 32767))), 44 + i * 2);
+  fs.writeFileSync(file, b);
+}
+for (const l of lines) {
+  const chain = [FX.base, l.v.fx && FX[l.v.fx], l.line.whisper && FX.whisper].filter(Boolean).join(',');
+  const buf = decode(l.mp3, chain);
+  let pcm = new Float32Array(buf.buffer, buf.byteOffset, buf.length / 4);
+  // peak-normalise to -1 dBFS (whispers stay quieter)
+  let peak = 0; for (const x of pcm) peak = Math.max(peak, Math.abs(x));
+  const g = (l.line.whisper ? 0.45 : 0.89) / (peak || 1);
+  pcm = pcm.map(x => x * g);
+  const thr = 0.02; let a = 0, b = pcm.length - 1;
+  while (a < pcm.length && Math.abs(pcm[a]) < thr) a++;
+  while (b > a && Math.abs(pcm[b]) < thr) b--;
+  a = Math.max(0, a - Math.round(SR * 0.03)); b = Math.min(pcm.length - 1, b + Math.round(SR * 0.08));
+  const trimmed = pcm.slice(a, b + 1);
+  l.wav = path.join(BUILD, 'lines', `${l.shot}_${l.i}.wav`);
+  writeWav(l.wav, trimmed);
+  l.dur = trimmed.length / SR;
+  const lead = a / SR;
+  // words (shifted by the trimmed lead); fall back to proportional timing
+  let words = JSON.parse(fs.readFileSync(l.words, 'utf8')).map(w => ({ ...w, t0: Math.max(0, w.t0 - lead), t1: Math.max(0, w.t1 - lead) }));
+  const tokens = l.line.text.replace(/[()]/g, '').split(/\s+/).filter(Boolean);
+  const norm = s => s.replace(/[^a-z0-9]/gi, '').toLowerCase();
+  const aligned = [];
+  let wi = 0;
+  for (const tok of tokens) {
+    const n = norm(tok);
+    let hit = null;
+    for (let k = wi; k < Math.min(words.length, wi + 3); k++) { if (norm(words[k].w) && (n.startsWith(norm(words[k].w)) || norm(words[k].w).startsWith(n))) { hit = k; break; } }
+    if (hit != null) { aligned.push({ tok, t0: words[hit].t0 }); wi = hit + 1; } else aligned.push({ tok, t0: null });
+  }
+  const total = tokens.reduce((s, t) => s + plain(t).length + 1, 0);
+  let acc = 0;
+  aligned.forEach(w => { const p = acc / total * l.dur * 0.95; if (w.t0 == null) w.t0 = p; acc += plain(w.tok).length + 1; });
+  for (let k = 1; k < aligned.length; k++) if (aligned[k].t0 < aligned[k - 1].t0) aligned[k].t0 = aligned[k - 1].t0;
+  l.tokens = aligned;
+  // mouth levels per frame
+  const win = Math.round(SR / FPS), env = [];
+  for (let f = 0; f * win < trimmed.length; f++) {
+    let s = 0; const end = Math.min(trimmed.length, (f + 1) * win);
+    for (let k = f * win; k < end; k++) s += trimmed[k] * trimmed[k];
+    env.push(Math.sqrt(s / (end - f * win)));
+  }
+  const mx = Math.max(...env, 1e-6);
+  l.mouth = env.map(e => { const v = e / mx; return v < 0.12 ? 0 : v < 0.42 ? 1 : 2; });
+}
+
+// 3) timeline
+let cursor = 0;
+const T = { fps: FPS, shots: [] };
+const byShot = {};
+lines.forEach(l => (byShot[l.shot] ||= []).push(l));
+for (const s of ep.shots) {
+  let t = s.pre ?? 0.12;
+  const ls = (byShot[s.id] || []).map((l, i) => {
+    t += l.line.pause || 0;
+    const o = { i, who: l.line.who, actor: l.line.vo ? null : (l.line.actor || l.line.who), vo: !!l.line.vo, text: l.line.text, start: +t.toFixed(3), dur: +l.dur.toFixed(3), wav: l.wav, tokens: l.tokens, mouth: l.mouth };
+    t += l.dur + 0.06;
+    return o;
+  });
+  const dur = +(t - 0.06 + (s.post ?? 0.25)).toFixed(3);
+  T.shots.push({ id: s.id, start: +cursor.toFixed(3), dur, lines: ls });
+  cursor += dur;
+}
+T.duration = +cursor.toFixed(3);
+fs.writeFileSync(path.join(BUILD, 'timeline.json'), JSON.stringify(T, null, 1));
+console.log(`timeline: ${T.shots.length} shots, ${lines.length} lines, ${T.duration.toFixed(1)} s`);
+for (const s of T.shots) console.log(`  ${s.id.padEnd(18)} ${s.start.toFixed(1).padStart(6)}  ${s.dur.toFixed(2)}s`);
