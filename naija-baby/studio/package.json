@@ -6,6 +6,7 @@
     "art": "node render.cjs jobs/art.cjs",
     "ep01": "node render.cjs jobs/ep01.cjs",
     "animatic": "node make-animatic.cjs",
+    "prompts": "python3 audio/make_prompts.py",
     "voices": "node build-audio.cjs episodes/ep01_junior.cjs",
     "mix": "node render-episode.cjs episodes/ep01_junior.cjs --cues && python3 audio/mix.py build/ep01_junior",
     "video": "node render-episode.cjs episodes/ep01_junior.cjs",

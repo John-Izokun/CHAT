@@ -26,16 +26,44 @@ const FX = {
   phone: 'highpass=f=450,lowpass=f=3300,acrusher=bits=10:mix=0.25',
   robot: 'aecho=0.8:0.9:9|17:0.45|0.3,highpass=f=220,lowpass=f=6000',
   whisper: 'highpass=f=300,volume=0.45',
+  // kids: cut mud, push presence, squash hard, a touch of grit
+  posh: 'equalizer=f=3000:t=q:w=1.4:g=2,acompressor=threshold=-22dB:ratio=3:attack=4:release=90:makeup=2',
+  kid: 'equalizer=f=300:t=q:w=1:g=-2,equalizer=f=3000:t=q:w=1.4:g=4,acompressor=threshold=-24dB:ratio=5:attack=2:release=70:makeup=4,asoftclip=type=tanh:threshold=0.85',
 };
 
-// 1) collect TTS jobs
+// 1) collect TTS jobs (a line may carry `say`: a respelling for the voice; captions keep `text`)
+const md5 = (x) => crypto.createHash('md5').update(JSON.stringify(x)).digest('hex').slice(0, 12);
+const fileSig = (f) => { try { return md5(fs.readFileSync(f).toString('base64')); } catch { return 'missing'; } };
+const PERFORM_SIG = fileSig(path.join(__dirname, 'audio', 'perform.py'));
+const KID_VERSION = '4437944f0ee7';  // change to re-generate every kid line after editing audio/kidvoice.py
 const lines = [];
 for (const s of ep.shots) s.lines?.forEach((l, i) => {
   const v = { ...ep.voices[l.who] };
   if (l.whisper) { v.rate = '-8%'; v.volume = '+0%'; }
-  const text = plain(l.text);
-  const key = crypto.createHash('md5').update(JSON.stringify([text, v.voice, v.rate, v.pitch, v.volume, v.fish || ''])).digest('hex').slice(0, 12);
-  lines.push({ shot: s.id, i, line: l, v, text, key, mp3: path.join(CACHE, key + '.mp3'), words: path.join(CACHE, key + '.json') });
+  const text = plain(l.say || l.text);
+  const key = md5([text, v.voice, v.rate, v.pitch, v.volume, v.fish || '']);
+  const L = { shot: s.id, i, line: l, v, text, key, mp3: path.join(CACHE, key + '.mp3'), words: path.join(CACHE, key + '.json') };
+  L.src = L.mp3; L.srcWords = L.words;
+  // performer: same TTS read, re-voiced with exaggerated pitch, accents on *stars*, optional child voice
+  const preset = v.perform || (v.kid && v.kid.fallback);
+  if (preset) {
+    const pk = md5([key, preset, l.text, PERFORM_SIG]);
+    L.perf = { preset, out: path.join(CACHE, pk + '_perf.wav'), outWords: path.join(CACHE, pk + '_perf.json') };
+    L.src = L.perf.out; L.srcWords = L.perf.outWords;  // kid voice (below) replaces this when it passes
+  }
+  // kid voice: Chatterbox cloning the character's energetic prompt, best of N takes
+  // (very short shouts make Chatterbox invent words: those stay with the performer)
+  const nWords = plain(l.text).split(' ').filter(w => /[a-z0-9]/i.test(w)).length;
+  if (v.kid && (nWords >= (v.kid.minWords || 1) || l.kid)) {
+    const kc = { ...v.kid, ...(l.kid || {}) };
+    const prompt = path.join(__dirname, 'audio', 'prompts', kc.prompt);
+    const { accept, ...keyed } = kc;
+    if (keyed.pick == null) delete keyed.pick;
+    const kk = md5([plain(l.text), l.kid?.say || l.say || '', keyed, fileSig(prompt), KID_VERSION]);
+    L.kid = { ...keyed, accept, prompt, text: l.text, say: kc.say || l.say, plain: L.mp3,
+      out: path.join(CACHE, kk + '_kid.wav'), outWords: path.join(CACHE, kk + '_kid.json'), report: path.join(CACHE, kk + '_kid.rep.json') };
+  }
+  lines.push(L);
 });
 const todo = lines.filter(l => !fs.existsSync(l.mp3) || !fs.existsSync(l.words));
 if (todo.length) {
@@ -43,6 +71,27 @@ if (todo.length) {
   fs.writeFileSync(jf, JSON.stringify(todo.map(l => ({ text: l.text, voice: l.v.voice, rate: l.v.rate, pitch: l.v.pitch, volume: l.v.volume, fish: l.v.fish, mp3: l.mp3, words: l.words }))));
   execFileSync('python3', [path.join(__dirname, 'audio', 'tts.py'), jf], { stdio: 'inherit' });
 }
+const perfTodo = lines.filter(l => l.perf && !fs.existsSync(l.perf.out));
+if (perfTodo.length) {
+  const jf = path.join(BUILD, 'perform-jobs.json');
+  fs.writeFileSync(jf, JSON.stringify(perfTodo.map(l => ({ src: l.mp3, words: l.words, text: l.line.text, preset: l.perf.preset, out: l.perf.out, outWords: l.perf.outWords }))));
+  execFileSync('python3', [path.join(__dirname, 'audio', 'perform.py'), jf], { stdio: 'inherit' });
+}
+const kidTodo = lines.filter(l => l.kid && !fs.existsSync(l.kid.out));
+if (kidTodo.length && !process.argv.includes('--no-kid')) {
+  const jf = path.join(BUILD, 'kid-jobs.json');
+  fs.writeFileSync(jf, JSON.stringify(kidTodo.map(l => l.kid)));
+  execFileSync('python3', [path.join(__dirname, 'audio', 'kidvoice.py'), jf], { stdio: 'inherit' });
+}
+const report = [];
+for (const l of lines.filter(l => l.kid || l.perf)) {
+  const rep = l.kid && fs.existsSync(l.kid.report) ? JSON.parse(fs.readFileSync(l.kid.report, 'utf8')) : null;
+  const useKid = rep && (rep.ok || l.kid.accept || !l.perf);  // accept: the editor read the report and likes the best take
+  if (useKid) { l.src = l.kid.out; l.srcWords = l.kid.outWords; }
+  else if (l.perf) { l.src = l.perf.out; l.srcWords = l.perf.outWords; }
+  report.push({ line: `${l.shot}_${l.i}`, who: l.line.who, engine: useKid ? 'kid' : l.perf ? 'perform:' + l.perf.preset : 'tts', text: l.line.text, ...(rep || {}) });
+}
+if (report.length) fs.writeFileSync(path.join(BUILD, 'voice-report.json'), JSON.stringify(report, null, 1));
 
 // 2) clean, trim silence, measure, mouth envelope
 function decode(file, filters) {
@@ -56,8 +105,9 @@ function writeWav(file, f32) {
   fs.writeFileSync(file, b);
 }
 for (const l of lines) {
-  const chain = [FX.base, l.v.fx && FX[l.v.fx], l.line.whisper && FX.whisper].filter(Boolean).join(',');
-  const buf = decode(l.mp3, chain);
+  const speed = l.line.speed || l.v.speed || 1;  // final pace trim (formants kept), word timings follow
+  const chain = [speed !== 1 && `rubberband=tempo=${speed}:formant=preserved`, FX.base, l.v.fx && FX[l.v.fx], l.line.whisper && FX.whisper].filter(Boolean).join(',');
+  const buf = decode(l.src, chain);
   let pcm = new Float32Array(buf.buffer, buf.byteOffset, buf.length / 4);
   // peak-normalise to -1 dBFS (whispers stay quieter)
   let peak = 0; for (const x of pcm) peak = Math.max(peak, Math.abs(x));
@@ -73,7 +123,7 @@ for (const l of lines) {
   l.dur = trimmed.length / SR;
   const lead = a / SR;
   // words (shifted by the trimmed lead); fall back to proportional timing
-  let words = JSON.parse(fs.readFileSync(l.words, 'utf8')).map(w => ({ ...w, t0: Math.max(0, w.t0 - lead), t1: Math.max(0, w.t1 - lead) }));
+  let words = JSON.parse(fs.readFileSync(l.srcWords, 'utf8')).map(w => ({ ...w, t0: Math.max(0, w.t0 / speed - lead), t1: Math.max(0, w.t1 / speed - lead) }));
   const tokens = l.line.text.replace(/[()]/g, '').split(/\s+/).filter(Boolean);
   const norm = s => s.replace(/[^a-z0-9]/gi, '').toLowerCase();
   const aligned = [];
@@ -102,6 +152,7 @@ for (const l of lines) {
 
 // 3) timeline
 let cursor = 0;
+const GAP = 0.045;  // between lines: tight, TikTok-style
 const T = { fps: FPS, shots: [] };
 const byShot = {};
 lines.forEach(l => (byShot[l.shot] ||= []).push(l));
@@ -110,10 +161,10 @@ for (const s of ep.shots) {
   const ls = (byShot[s.id] || []).map((l, i) => {
     t += l.line.pause || 0;
     const o = { i, who: l.line.who, actor: l.line.vo ? null : (l.line.actor || l.line.who), vo: !!l.line.vo, text: l.line.text, start: +t.toFixed(3), dur: +l.dur.toFixed(3), wav: l.wav, tokens: l.tokens, mouth: l.mouth };
-    t += l.dur + 0.06;
+    t += l.dur + GAP;
     return o;
   });
-  const dur = +(t - 0.06 + (s.post ?? 0.25)).toFixed(3);
+  const dur = +(t - GAP + (s.post ?? 0.2)).toFixed(3);
   T.shots.push({ id: s.id, start: +cursor.toFixed(3), dur, lines: ls });
   cursor += dur;
 }

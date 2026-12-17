@@ -6,6 +6,8 @@ A low-poly 3D baby sitcom in the style of the reference TikToks: faceted toy cha
 
 **[`art/video/ep01_london_people_don_land.mp4`](art/video/ep01_london_people_don_land.mp4)**: "London People Don Land". It runs 1:59, is vertical 1080×1920, fully animated and voiced, with captions, SFX and music.
 
+The kids have expressive voices. Junior is a loud, high, punchy Lagos toddler at about 280 Hz, with pitch swings of about 17 semitones per line; the first flat read was about 115 Hz with about 6 semitones. To hear the difference, play [`art/audio/junior_wesley_voice_before_after.mp3`](art/audio/junior_wesley_voice_before_after.mp3).
+
 Mama's rich sister arrives from London in a G-Wagon with her "gifted" son Wesley. A maths battle breaks out, and Junior cheats with his phone, until the phone spells "necessary" out loud. Then it turns out the G-Wagon was hired. The script with timecodes is in [`story/EP01_LONDON_PEOPLE_DON_LAND.md`](story/EP01_LONDON_PEOPLE_DON_LAND.md).
 
 ## What's here
@@ -16,6 +18,7 @@ Mama's rich sister arrives from London in a G-Wagon with her "gifted" son Wesley
 | `story/SERIES_BIBLE.md` | Show logline, worlds (poor house, mansion, juju cave, street), cast bios and catchphrases, running arcs, 7 episode ideas, Pidgin glossary. |
 | `story/EP01_LONDON_PEOPLE_DON_LAND.md` | **Episode 1** (the video): logline, cast and voices, beats, timed Pidgin script, glossary. |
 | `art/video/` | The rendered Episode 1 MP4. |
+| `art/audio/` | Before/after clip of the kid voices (flat TTS read vs the new expressive voice). |
 | `studio/episodes/ep01_junior.cjs` | Episode 1 as data: every line, actor placement, camera move, gesture, overlay and sound cue. |
 | `story/EP01_WHO_CHOP_MAMA_MEAT.md` | An earlier pilot script ("Who Chop Mama Meat", baby then called Chidi), with its storyboard and silent animatic. |
 | `art/characters/` | Cast lineup, 8 character cards, Chidi expression sheet, poor family, rich family, spirit world. |
@@ -34,12 +37,22 @@ Mama's rich sister arrives from London in a G-Wagon with her "gifted" son Wesley
 
 ## Making the animated episode (voices → mix → video)
 
-Requirements: Node 18+, ffmpeg, Python 3 with `numpy` and `edge-tts` (`pip install edge-tts numpy`), and Playwright with Chromium.
+Requirements: Node 18+, ffmpeg (with rubberband), Python 3 with `numpy`, `edge-tts` and `pyworld`, and Playwright with Chromium. The expressive kid voices also need CPU PyTorch, Chatterbox and faster-whisper:
+
+```bash
+pip install edge-tts numpy pyworld faster-whisper
+pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+pip install --no-deps chatterbox-tts
+pip install librosa s3tokenizer transformers diffusers resemble-perth conformer safetensors pyloudnorm omegaconf
+```
+
+Without the kid-voice extras, run `node build-audio.cjs episodes/ep01_junior.cjs --no-kid`. The kids then use the performer alone (see below).
 
 ```bash
 cd studio
 npm install
-npm run voices          # TTS for every line -> build/ep01_junior/timeline.json (lip-sync, captions, timing)
+npm run prompts         # (once) rebuild the kids' voice prompts -> audio/prompts/*.wav
+npm run voices          # every line voiced + scored -> build/ep01_junior/timeline.json, voice-report.json
 npm run mix             # cue sheet + synthesized SFX + afrobeat bed + voices -> build/ep01_junior/mix.wav
 npm run video:preview   # quick check: one half-size still per line -> build/ep01_junior/preview/
 npm run video           # every frame at 1080x1920 + mux -> build/ep01_junior/ep01_junior.mp4
@@ -47,7 +60,10 @@ npm run video           # every frame at 1080x1920 + mux -> build/ep01_junior/ep
 
 A full render is about 2,850 frames and takes roughly half an hour on 4 CPU cores with no GPU.
 
-- **Voices:** by default these are free Microsoft neural voices: Nigerian (Abeo and Ezinne), British (Hollie and Oliver) and others. Each character's voice, speed, pitch and effect (`loud`, `deep`, `tv`, `phone`, `robot`) is set in `VOICES` at the top of the episode file.
+- **Voices:** every line starts as a free Microsoft neural read (Nigerian Abeo and Ezinne, British Hollie and Oliver, and others), then it gets acted:
+  - **Kids (Junior, Wesley):** `audio/kidvoice.py` uses Chatterbox, an open-source voice-cloning TTS. It clones an energetic kid prompt from `audio/prompts/` and generates 2–3 takes per line. Each take is tightened (trimmed, long pauses squeezed, tempo lifted, pitch held near the character's target) and then scored with no human ear: a faster-whisper transcript checks clarity, plus pitch swing (the reference kid voice swings 12–25 semitones) and pace. Robotic, word-by-word takes lose points. The best take wins. Very short shouts ("NAWA O!", "G-WAGON!") make Chatterbox invent words, so they use the performer instead. `build/<ep>/voice-report.json` lists what each take was heard as and why it won.
+  - **The performer (`audio/perform.py`):** re-voices a flat read with the WORLD vocoder. It exaggerates the pitch movement and adds pitch and loudness hits on the words the script marks with `*stars*`. Questions get a rise and exclamations a high-then-crash fall. It can also shift the voice to child pitch and formants. The grown-ups use its mild `lively` preset. The kids' prompts are performer output (`audio/make_prompts.py`), which is how the kid timbre and energy get into Chatterbox.
+  - Each character's engine, speed, pitch and effect (`kid`, `posh`, `deep`, `tv`, `phone`, `robot`) is set in `VOICES` at the top of the episode file. A line can carry `say: '…'` to respell a word for the voice while the caption keeps `text`.
 - **Fish Audio voices:** to use your own Fish Audio voices or clones, set `FISH_API_KEY` in the environment and add `fish: '<model id>'` to the matching `VOICES` entry. Then rerun `voices`, `mix` and `video`. Lip-sync and timing follow the new audio automatically, and captions are spread evenly across each line because Fish does not return word timings.
 - **The episode file** (`episodes/ep01_junior.cjs`) is plain data. Each shot has a `set`, `actors` (who, where, opts, held props), `lines`, and camera keys `[time, pos, look, fov, 'cut'|'move']`. It also has `acts` (pose, expression or turn at a time), `tracks` (walks, car drives, bumper falls), `overlays` (big titles, timer, scoreboard, phone screen, notification, pills, emoji), `sfx` and `music` (`groove`, `tense`, `hype`, `flex` or `off`). Times can refer to lines: `'L1'` is when line 1 starts, `'L1e+0.2'` is 0.2 s after it ends, and `'E'` is the end of the shot.
 - **Engine:** `src/anim.js` drives the animation. It blends poses, lip-syncs from the audio level, and adds talking head-nods, blinks, breathing and walk bobs. It also moves the camera with automatic cuts, shakes and handheld drift, and makes the captions pop.

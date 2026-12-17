@@ -15,13 +15,18 @@ const SCORE = (w, j) => ({ type: 'timer', label: 'WESLEY  vs  JUNIOR', time: `${
 const BIG = (text, color, extra = {}) => ({ type: 'big', text, color, y: 0.2, size: 1.3, ...extra });
 
 // voices: free neural voices by default; set FISH_API_KEY and fish model ids to use Fish Audio instead
+// Kids: Chatterbox cloning an energetic kid prompt (audio/prompts), best of N takes, scored for
+// clarity / pitch swing / pace (audio/kidvoice.py); very short shouts use the performer instead.
+// Grown-ups: Microsoft neural voices re-voiced by the performer (audio/perform.py) for more life.
 const VOICES = {
-  junior: { voice: 'en-NG-AbeoNeural', rate: '+24%', pitch: '-2Hz', volume: '+40%', fx: 'loud' },
-  papa: { voice: 'en-NG-AbeoNeural', rate: '+8%', pitch: '-18Hz', volume: '+20%', fx: 'deep' },
-  mama: { voice: 'en-NG-EzinneNeural', rate: '+27%', pitch: '+0Hz', volume: '+20%' },
-  aunty: { voice: 'en-GB-HollieNeural', rate: '+20%', pitch: '+2Hz' },
-  auntyNaija: { voice: 'en-NG-EzinneNeural', rate: '+26%', pitch: '-6Hz', volume: '+20%' },
-  wesley: { voice: 'en-GB-OliverNeural', rate: '+4%', pitch: '+2Hz' },
+  junior: { voice: 'en-NG-AbeoNeural', rate: '+15%', pitch: '+0Hz', volume: '+40%', fx: 'kid', speed: 1.07,
+    kid: { prompt: 'junior.wav', ex: 0.75, cfg: 0.4, temp: 0.8, takes: 3, target_hz: 280, squeeze_ms: 120, tempo: 1.1, minWords: 4, fallback: 'kid' } },
+  papa: { voice: 'en-NG-AbeoNeural', rate: '+8%', pitch: '-18Hz', volume: '+20%', fx: 'deep', perform: 'lively' },
+  mama: { voice: 'en-NG-EzinneNeural', rate: '+27%', pitch: '+0Hz', volume: '+20%', perform: 'lively' },
+  aunty: { voice: 'en-GB-HollieNeural', rate: '+20%', pitch: '+2Hz', perform: 'lively' },
+  auntyNaija: { voice: 'en-NG-EzinneNeural', rate: '+26%', pitch: '-6Hz', volume: '+20%', perform: 'lively' },
+  wesley: { voice: 'en-GB-OliverNeural', rate: '+4%', pitch: '+0Hz', fx: 'posh',
+    kid: { prompt: 'wesley.wav', ex: 0.55, cfg: 0.5, temp: 0.8, takes: 2, target_hz: 265, squeeze_ms: 0, tempo: 1.0, pace_ref: 1.0, minWords: 3, fallback: 'poshkid' } },
   tv: { voice: 'en-IE-ConnorNeural', rate: '+30%', pitch: '+4Hz', fx: 'tv' },
   emeka: { voice: 'en-NG-AbeoNeural', rate: '+30%', pitch: '+12Hz', volume: '+30%', fx: 'phone' },
   phoneBot: { voice: 'en-US-AriaNeural', rate: '+20%', pitch: '-2Hz', fx: 'robot' },
@@ -55,8 +60,8 @@ const shots = [
     id: 'open', set: 'parlour', pre: 0.1,
     actors: [{ id: 'junior', who: 'junior', at: [0.35, 0, 1.3], rot: 0.12, opts: { expr: 'angry' } }, PAPA_SOFA, MAMA_COOK],
     lines: [
-      { who: 'junior', text: '*NAWA O!*' },
-      { who: 'junior', text: 'Una see this *life?* I be *Junior,* Lagos boy, no *dulling!*' },
+      { who: 'junior', text: '*NAWA O!*', kid: { say: 'Ehn! Nawa o!', pick: 0, from_word: 1 } },
+      { who: 'junior', text: 'Una see this *life?* I be *Junior,* Lagos boy, no *dulling!*', kid: { say: 'Oona see this life? I be Junior, Lagos boy, no dulling!', takes: 4 } },
       { who: 'junior', text: 'Make I tell una how my *London cousin* visit *take end.*' },
     ],
     cam: [K(0, aim(J0, 2.6, 0.12, 1.05, 0.95, 56)), K('L0e', aim(J0, 2.15, 0.1, 1.0, 0.95, 54), 'move'), K('E', aim(J0, 1.8, 0.08, 0.98, 0.98, 52), 'move')],
@@ -168,7 +173,7 @@ const shots = [
     id: 'g-wagon', set: 'compound', pre: 0.75,
     actors: [],
     props: [{ id: 'gw', type: 'gwagon', at: [16, 0, 5.0], rot: -PI / 2 }],
-    lines: [{ who: 'junior', vo: true, text: 'Then we hear am...' }, { who: 'junior', vo: true, text: '*G-WAGON!*', pause: 0.5 }],
+    lines: [{ who: 'junior', vo: true, text: 'Then we hear am...' }, { who: 'junior', vo: true, text: '*G-WAGON!*', say: 'G Wagon!', pause: 0.5, kid: { say: 'Ehn! G Wagon!', pick: 0, from_word: 1 } }],
     cam: [[0, [-3.2, 0.7, 7.4], [8, 1.0, 5.0], 42], ['L1', [-3.4, 0.85, 7.6], [2.6, 1.1, 5.0], 48, 'move']],
     tracks: { gw: { pos: [[0, [16, 0, 5.0]], ['L1', [2.6, 0, 5.0]]] } },
     sfx: [[0, 'horn', 0.9], [0.3, 'engine', 0.6], ['L1', 'boom', 0.7]],
@@ -180,8 +185,8 @@ const shots = [
     id: 'corolla', set: 'compound',
     actors: [{ id: 'papa', who: 'papa', opts: { jersey: true, pose: 'wipe', expr: 'chill' }, at: [-4.6, 0, 2.7], rot: PI, hold: [{ prop: 'rag', side: 'R', pos: [0, -0.05, 0.08] }] }],
     lines: [
-      { who: 'junior', vo: true, text: 'Our own na grey *Corolla,* two thousand and *four.*' },
-      { who: 'junior', vo: true, text: 'E dey start when e *feel like.*' },
+      { who: 'junior', vo: true, text: 'Our own na grey *Corolla,* two thousand and *four.*', kid: { accept: true } },
+      { who: 'junior', vo: true, text: 'E dey start when e *feel like.*', kid: { pick: 1 } },
       { who: 'papa', text: '*Ah-ah!*', pause: 0.55 },
     ],
     cam: [[0, [1.4, 1.8, 7.8], [-3.2, 0.8, 1.6], 50], ['L1', [1.1, 1.7, 7.3], [-3.3, 0.8, 1.6], 48, 'move'], ['L1e-0.35', [-9.2, 1.35, 2.7], [-5.2, 0.8, 1.8], 58, 'cut'], ['L2', [-8.9, 1.4, 2.7], [-5.1, 1.0, 1.9], 56, 'move']],
@@ -214,7 +219,7 @@ const shots = [
   {
     id: 'cosy', set: 'compound',
     actors: [{ id: 'junior', who: 'junior', opts: { expr: 'sly' }, at: [-0.6, 0, 0.9], rot: 0.5 }, { id: 'papa', who: 'papa', opts: { jersey: true, expr: 'chill' }, at: [-1.5, 0, 0.0], rot: 0.6 }],
-    lines: [{ who: 'junior', text: '*Cosy.* Na so rich people dey talk *"small".*' }],
+    lines: [{ who: 'junior', text: '*Cosy.* Na so rich people dey talk *"small".*', kid: { accept: true } }],
     music: [[0, 'groove', 0.85]],
     cam: [K(0, aim([-0.6, 0, 0.9], 2.1, 0.5, 1.0, 0.95, 55)), K('E', aim([-0.6, 0, 0.9], 1.75, 0.45, 1.0, 0.98, 52), 'move')],
   },
@@ -226,7 +231,7 @@ const shots = [
     ],
     lines: [
       { who: 'wesley', text: 'Mummy, it\'s so *hot!* No *air con?*' },
-      { who: 'junior', text: 'Air con dey. Na *the window.*' },
+      { who: 'junior', text: 'Air con dey. Na *the window.*', kid: { pick: 1 } },
     ],
     cam: [K(0, aim([0.6, 0, 1.25], 1.9, 0.35, 1.0, 0.95, 55)), K('L1', aim([0.12, 0, 1.1], 3.0, 0.42, 1.1, 0.9, 56), 'cut')],
     acts: [{ t: 0, id: 'wesley', pose: 'wipe' }, { t: 'L1', id: 'wesley', pose: 'idle', expr: 'shock' }, { t: 'L1', id: 'junior', pose: 'shrug', expr: 'sly' }],
@@ -275,7 +280,7 @@ const shots = [
     lines: [
       { who: 'aunty', text: 'Twelve times *twelve?*' },
       { who: 'wesley', text: 'One hundred and... forty-*four.*', pause: 0.7 },
-      { who: 'junior', text: 'Abeg, wetin be *"times"?*', pause: 0.2 },
+      { who: 'junior', text: 'Abeg, wetin be *"times"?*', pause: 0.2, kid: { accept: true } },
     ],
     cam: [K(0, AUNTY_CAM), K('L1-0.1', WESLEY_CLOSE, 'cut'), K('L2', JUNIOR_CLOSE(), 'cut')],
     acts: [{ t: 'L0e', id: 'wesley', pose: 'think', expr: 'sleep' }, { t: 'L1', id: 'wesley', pose: 'idle', expr: 'chill' }, { t: 'L2', id: 'junior', pose: 'shrug', expr: 'worried' }],
@@ -313,7 +318,7 @@ const shots = [
     lines: [
       { who: 'aunty', text: 'Capital of *Australia?*' },
       { who: 'wesley', text: '*Sydney?*', pause: 0.3 },
-      { who: 'junior', text: '*Canberra!* You no dey *read?*' },
+      { who: 'junior', text: '*Canberra!* You no dey *read?*', kid: { accept: true } },
     ],
     cam: [K(0, AUNTY_CAM), K('L1-0.1', KIDS_CAM, 'cut'), K('L2', JUNIOR_CLOSE(0.1), 'cut'), K('L2e', MAMA_CAM, 'cut')],
     acts: [{ t: 'L2', id: 'junior', pose: 'point', expr: 'smug' }, { t: 'L2e', id: 'mama', pose: 'armsUp', expr: 'happy' }],
@@ -381,7 +386,7 @@ const shots = [
     id: 'ending', set: 'parlour', post: 0.8,
     actors: QUIZ_ACTORS({ junior: { opts: { expr: 'smug' } }, papa: { opts: { jersey: true, sit: 0.68, pose: 'sofaArms', expr: 'chill' } } }),
     lines: [
-      { who: 'junior', text: '*Hired G-Wagon,* and na *ME* she dey call cheat?' },
+      { who: 'junior', text: '*Hired G-Wagon,* and na *ME* she dey call cheat?', kid: { pick: 2 } },
       { who: 'tv', text: '*FIVE-nil!*' },
       { who: 'papa', text: '*MAN U!!!*' },
       { who: 'junior', text: 'Lagos boy *one,* London *zero.*' },
