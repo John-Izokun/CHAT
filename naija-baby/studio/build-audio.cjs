@@ -28,6 +28,9 @@ const FX = {
   whisper: 'highpass=f=300,volume=0.45',
   // kids: cut mud, push presence, squash hard, a touch of grit
   posh: 'equalizer=f=3000:t=q:w=1.4:g=2,acompressor=threshold=-22dB:ratio=3:attack=4:release=90:makeup=2',
+  // one-narrator voice: presence and air up, mud down, squashed hard so every word lands over music
+  hero: 'highpass=f=90,equalizer=f=280:t=q:w=1:g=-2.5,equalizer=f=2600:t=q:w=1.3:g=3.5,equalizer=f=7500:t=q:w=1:g=2,acompressor=threshold=-28dB:ratio=6:attack=2:release=80:makeup=6,asoftclip=type=tanh:threshold=0.9',
+  phonebot: 'highpass=f=380,lowpass=f=5200,aecho=0.6:0.5:12:0.25',
   kid: 'equalizer=f=300:t=q:w=1:g=-2,equalizer=f=3000:t=q:w=1.4:g=4,acompressor=threshold=-24dB:ratio=5:attack=2:release=70:makeup=4,asoftclip=type=tanh:threshold=0.85',
 };
 
@@ -39,6 +42,13 @@ const KID_VERSION = '4437944f0ee7';  // change to re-generate every kid line aft
 const lines = [];
 for (const s of ep.shots) s.lines?.forEach((l, i) => {
   const v = { ...ep.voices[l.who] };
+  // pre-made clips (one narrator, recorded/generated elsewhere): <dir>/<clip>.wav + <clip>.json word times
+  if (v.clips) {
+    const base = path.resolve(__dirname, v.clips, l.clip);
+    if (!fs.existsSync(base + '.wav')) throw new Error(`missing clip ${base}.wav`);
+    lines.push({ shot: s.id, i, line: l, v, text: plain(l.text), src: base + '.wav', srcWords: base + '.json', clip: true });
+    return;
+  }
   if (l.whisper) { v.rate = '-8%'; v.volume = '+0%'; }
   const text = plain(l.say || l.text);
   const key = md5([text, v.voice, v.rate, v.pitch, v.volume, v.fish || '']);
@@ -65,7 +75,7 @@ for (const s of ep.shots) s.lines?.forEach((l, i) => {
   }
   lines.push(L);
 });
-const todo = lines.filter(l => !fs.existsSync(l.mp3) || !fs.existsSync(l.words));
+const todo = lines.filter(l => !l.clip && (!fs.existsSync(l.mp3) || !fs.existsSync(l.words)));
 if (todo.length) {
   const jf = path.join(BUILD, 'tts-jobs.json');
   fs.writeFileSync(jf, JSON.stringify(todo.map(l => ({ text: l.text, voice: l.v.voice, rate: l.v.rate, pitch: l.v.pitch, volume: l.v.volume, fish: l.v.fish, mp3: l.mp3, words: l.words }))));
@@ -106,7 +116,7 @@ function writeWav(file, f32) {
 }
 for (const l of lines) {
   const speed = l.line.speed || l.v.speed || 1;  // final pace trim (formants kept), word timings follow
-  const chain = [speed !== 1 && `rubberband=tempo=${speed}:formant=preserved`, FX.base, l.v.fx && FX[l.v.fx], l.line.whisper && FX.whisper].filter(Boolean).join(',');
+  const chain = [speed !== 1 && `rubberband=tempo=${speed}:formant=preserved`, FX.base, l.v.fx && FX[l.v.fx], l.line.fx && FX[l.line.fx], l.line.whisper && FX.whisper].filter(Boolean).join(',');
   const buf = decode(l.src, chain);
   let pcm = new Float32Array(buf.buffer, buf.byteOffset, buf.length / 4);
   // peak-normalise to -1 dBFS (whispers stay quieter)
@@ -152,7 +162,7 @@ for (const l of lines) {
 
 // 3) timeline
 let cursor = 0;
-const GAP = 0.045;  // between lines: tight, TikTok-style
+const GAP = ep.gap ?? 0.045;  // between lines (v1: tight 0.045; the one-narrator cut breathes more)
 const T = { fps: FPS, shots: [] };
 const byShot = {};
 lines.forEach(l => (byShot[l.shot] ||= []).push(l));

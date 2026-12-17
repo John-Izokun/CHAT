@@ -2,9 +2,29 @@
 
 A low-poly 3D baby sitcom in the style of the reference TikToks: faceted toy characters, warm lighting, a cheap-house set, captions that pop one phrase at a time and a countdown timer. The characters, world and jokes are our own. The baby, **Junior**, talks loud Lagos Pidgin.
 
-## ▶ Episode 1 is a finished video
+## ▶ Episode 1, one-narrator cut (v2): three versions
 
-**[`art/video/ep01_london_people_don_land.mp4`](art/video/ep01_london_people_don_land.mp4)**: "London People Don Land". It runs 1:59, is vertical 1080×1920, fully animated and voiced, with captions, SFX and music.
+**Junior tells the whole story himself**, in first person, and does everybody's voice: Papa raging at Man U, Mama on the phone, posh Aunty Bisi and Wesley in a fake British accent, and Emeka shouting down the phone. That's how the reference POV videos work. One voice, and the mouths of whoever he's imitating move.
+
+| Version | Narrator | Video |
+|---|---|---|
+| **A · Oga Junior** | Six-year-old Lagos boy: high, husky, bossy, full of attitude | [`art/video/ep01_v2_A_oga_junior.mp4`](art/video/ep01_v2_A_oga_junior.mp4) |
+| **B · Small Pikin** | Four-year-old toddler: tiny, squeaky, over-the-top dramatic | [`art/video/ep01_v2_B_small_pikin.mp4`](art/video/ep01_v2_B_small_pikin.mp4) |
+| **C · Trailer Boy** | Nine-year-old with a raspy, cinematic movie-trailer delivery | [`art/video/ep01_v2_C_trailer_boy.mp4`](art/video/ep01_v2_C_trailer_boy.mp4) |
+
+Hear all three side by side in [`art/audio/ep01_v2_narrator_audition.mp3`](art/audio/ep01_v2_narrator_audition.mp3). One beep marks voice A, two beeps B, three beeps C. The same 14 lines play in each.
+
+What changed from v1, which you found too fast, too quiet and not Pidgin enough:
+- **One narrator, real acting.** Every line carries a direction such as *"imitating his mother wailing to the heavens"*, *"fake posh British accent, sweet but disgusted"* or *"whispering, suspenseful"*. The voices are designed from a text description with [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) (Apache-2.0, runs locally). No one's real voice is cloned.
+- **Slower.** v1 ran about 3.1 words a second, crammed together. v2 runs about 2.4 words a second with breathing room between lines (`gap` 0.22 s), close to the reference's phrasing.
+- **Louder.** Under the dialogue the voice now sits about 28 dB over the music, up from about 20 dB in v1. The voice also gets a harder compressor and presence chain (`hero` fx). The mix is still -14 LUFS for phones.
+- **More Pidgin.** The script is rewritten in Lagos Pidgin, and the voice description asks for a Yoruba-influenced Lagos accent.
+- **Cinematic sound.** Trailer stings on the big moments: a *braam* on the G-Wagon and the twist, a riser into the final question, and impact hits on "NAWA O!" and "JUNIOR!!!".
+- **Shorter story.** Two weaker scenes are cut ("match never finish" and quiz round 4). It runs about 2:25.
+
+## Episode 1, original cast-of-voices cut (v1)
+
+**[`art/video/ep01_london_people_don_land.mp4`](art/video/ep01_london_people_don_land.mp4)**: "London People Don Land". It runs 1:59, is vertical 1080×1920, fully animated and voiced, with captions, SFX and music. Each character has their own voice.
 
 The kids have expressive voices. Junior is a loud, high, punchy Lagos toddler at about 280 Hz, with pitch swings of about 17 semitones per line; the first flat read was about 115 Hz with about 6 semitones. To hear the difference, play [`art/audio/junior_wesley_voice_before_after.mp3`](art/audio/junior_wesley_voice_before_after.mp3).
 
@@ -17,9 +37,10 @@ Mama's rich sister arrives from London in a G-Wagon with her "gifted" son Wesley
 | `STYLE_GUIDE.md` | Breakdown of the reference style: format, geometry, face recipe, lighting, camera, captions/timer, story formula. |
 | `story/SERIES_BIBLE.md` | Show logline, worlds (poor house, mansion, juju cave, street), cast bios and catchphrases, running arcs, 7 episode ideas, Pidgin glossary. |
 | `story/EP01_LONDON_PEOPLE_DON_LAND.md` | **Episode 1** (the video): logline, cast and voices, beats, timed Pidgin script, glossary. |
-| `art/video/` | The rendered Episode 1 MP4. |
-| `art/audio/` | Before/after clip of the kid voices (flat TTS read vs the new expressive voice). |
-| `studio/episodes/ep01_junior.cjs` | Episode 1 as data: every line, actor placement, camera move, gesture, overlay and sound cue. |
+| `art/video/` | The rendered Episode 1 MP4s: three one-narrator versions (v2) and the original cast-of-voices cut (v1). |
+| `art/audio/` | v2 narrator audition (A, B and C side by side), and v1's before/after clip of the kid voices. |
+| `studio/episodes/ep01_v2.cjs` | Episode 1 v2 as data: every line, actor placement, camera move, gesture, overlay and sound cue. `ep01_v2_A/B/C.cjs` pick the narrator, and `ep01_junior.cjs` is v1. |
+| `studio/audio/narrator/` | The one-narrator voice: script with acting directions, generator, take picker, version builder. |
 | `story/EP01_WHO_CHOP_MAMA_MEAT.md` | An earlier pilot script ("Who Chop Mama Meat", baby then called Chidi), with its storyboard and silent animatic. |
 | `art/characters/` | Cast lineup, 8 character cards, Chidi expression sheet, poor family, rich family, spirit world. |
 | `art/environments/` | Poor parlour, kitchen corner, mansion parlour, red juju cave, Lagos street. |
@@ -59,6 +80,28 @@ npm run video           # every frame at 1080x1920 + mux -> build/ep01_junior/ep
 ```
 
 A full render is about 2,850 frames and takes roughly half an hour on 4 CPU cores with no GPU.
+
+### The one-narrator cut (v2)
+
+```bash
+python3 -m venv ~/venv-qwen && ~/venv-qwen/bin/pip install qwen-tts torch torchaudio   # own venv: qwen-tts pins transformers 4.57
+cd studio
+# 1) takes: each line of audio/narrator/ep01_lines.json, acted per its direction (about 5x real time on 4 CPU cores)
+~/venv-qwen/bin/python audio/narrator/narrator.py --set A --takes 2 --out build/voice-sets/A/takes
+# 2) pick, mix and render one version (scores the takes, squeezes dead air, builds timeline + mix + mp4)
+audio/narrator/make-version.sh A          # FORCE=o1=1,g2=0 to overrule a pick by ear; AUDIO_ONLY=1 to skip the video
+python3 audio/narrator/audition.py out.mp3 build/voice-sets/A build/voice-sets/B build/voice-sets/C
+```
+
+- `narrator.py` gives the model the narrator's description (the `VOICES` entry: age, timbre, attitude, Lagos accent, pace) plus the line's acting direction. A line's text can be a list of alternative spellings, one per take (`["Nawa o!", "Nawaa o!", "Na-wa o!"]`).
+- `pick.py` scores every take with no human ear:
+  - **Clarity:** a faster-whisper transcript checked against the script.
+  - **Same narrator:** Chatterbox's speaker encoder, compared with the centre of all takes, keeps the timbre steady from line to line.
+  - **Drama:** pitch swing.
+  - **Pace and rambling:** lines that drag, or run longer than their words need, lose points.
+
+  It then slows rushed lines, tightens dragging ones (rubberband, formants kept) and squeezes pauses inside a line to 0.28 s, except where the script writes "...". Every take's numbers are in `build/voice-sets/<V>/report.json`.
+- A clip line in the episode file names its clip and whose mouth moves: `J('c4', 'God *whyyy?!*', 'mama')`. No actor means voice-over.
 
 - **Voices:** every line starts as a free Microsoft neural read (Nigerian Abeo and Ezinne, British Hollie and Oliver, and others), then it gets acted:
   - **Kids (Junior, Wesley):** `audio/kidvoice.py` uses Chatterbox, an open-source voice-cloning TTS. It clones an energetic kid prompt from `audio/prompts/` and generates 2–3 takes per line. Each take is tightened (trimmed, long pauses squeezed, tempo lifted, pitch held near the character's target) and then scored with no human ear: a faster-whisper transcript checks clarity, plus pitch swing (the reference kid voice swings 12–25 semitones) and pace. Robotic, word-by-word takes lose points. The best take wins. Very short shouts ("NAWA O!", "G-WAGON!") make Chatterbox invent words, so they use the performer instead. `build/<ep>/voice-report.json` lists what each take was heard as and why it won.

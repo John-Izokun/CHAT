@@ -1,8 +1,75 @@
 # OGA PIKIN · Episode 1 — "London People Don Land"
 
-**Runtime:** 1:59 (118.6 s) · vertical 1080×1920 · Nigerian Pidgin with British English for the London side of the family
-**Video:** [`art/video/ep01_london_people_don_land.mp4`](../art/video/ep01_london_people_don_land.mp4)
-**Source of truth:** `studio/episodes/ep01_junior.cjs`. The lines, staging, cameras and sound cues all live there. The timecodes below come from the voice timeline the build produced.
+**v2, one narrator (current):** about 2:25, three versions with different narrators (A, B, C). Junior narrates in first person and does every character's voice. Videos: [`A · Oga Junior`](../art/video/ep01_v2_A_oga_junior.mp4) · [`B · Small Pikin`](../art/video/ep01_v2_B_small_pikin.mp4) · [`C · Trailer Boy`](../art/video/ep01_v2_C_trailer_boy.mp4)
+**v1, cast of voices:** 1:59 (118.6 s), [`ep01_london_people_don_land.mp4`](../art/video/ep01_london_people_don_land.mp4)
+**Source of truth:** `studio/episodes/ep01_v2.cjs` (v2) and `studio/episodes/ep01_junior.cjs` (v1). The narrator's lines and acting directions are in `studio/audio/narrator/ep01_lines.json`. Vertical 1080×1920, Nigerian Pidgin.
+
+## v2 script: one narrator (timings from version A)
+
+Junior tells it like gist to his followers. "Mouth" is whose lips move: when Junior quotes someone, he does their voice and the camera is on them. "(voice-over)" means the narration plays over the picture. "How" is the acting direction the voice model gets. Every narrator line uses the same voice description:
+
+- **A · Oga Junior:** a six-year-old Lagos boy. Bright and high, with a husky, raspy edge. Bossy, cheeky and dramatic, like a Nollywood child star.
+- **B · Small Pikin:** a four-year-old toddler. Tiny and squeaky, cartoon-baby dramatic, with big emotional swings.
+- **C · Trailer Boy:** a nine-year-old with a warm, raspy, slightly deep voice and movie-trailer intensity.
+
+All three narrators share the same accent note: unmistakably Nigerian, Yoruba-influenced Lagos English, syllable-timed and sing-song, with "th" said as "t" or "d".
+
+The v2 cut drops two v1 scenes ("match never finish" and quiz round 4), so Junior goes into Lagos mode after losing twice. Trailer stings land on NAWA O!, G-WAGON!, Lagos mode, the final question, "JUNIOR!!!", the speakerphone twist and the last line.
+
+| Time | Shot | Mouth | Junior says | How |
+|---|---|---|---|---|
+| 0:00.1 | open | junior | *NAWA O!* | He explodes with a huge, outraged shout, like he cannot believe this life. Very loud, long 'o'. |
+| 0:01.6 | open | junior | My name na *Junior.* Lagos boy. I no dey *dull.* | Proud swaggering introduction, punchy, a short pause after each phrase. |
+| 0:05.4 | open | junior | Make I tell una wetin happen the day my *London cousin* land. | Leaning in to tell juicy gist, conspiratorial, building suspense. |
+| 0:09.6 | match | (voice-over) | This one na my *papa.* Twenty years *Man U* fan. | Deadpan and unimpressed, with a little pity. |
+| 0:13.5 | papa-rage | papa | Una wan give me *hypertension?!* | Imitating his angry Nigerian dad with a deeper voice, screaming at the TV in total rage. |
+| 0:16.2 | papa-rage | (voice-over) | Twenty years... of *pain.* | Mock-tragic and sorrowful like a sad movie narrator, a dramatic pause after 'twenty years'. |
+| 0:19.6 | call | mama | Sister *Bisi!* How *body?* | Imitating his mother answering the phone: sweet, high, over-excited and fake-polite. |
+| 0:21.7 | call | (voice-over) | Mama smile... until she hear say *Wesley* dey come too. | Storyteller: starts light and sweet, then drops into ominous suspense at the end. |
+| 0:25.8 | call | mama | God *whyyy?!* | Imitating his mother wailing to the heavens in despair, loud and long. |
+| 0:28.7 | clean-up | (voice-over) | Aunty Bisi. Two years for *London,* now she dey form *British.* | Sarcastic gossip, rolling his eyes, mocking. |
+| 0:33.4 | clean-up | mama | Clean this house... *NOW!* | Imitating his mother barking an order like an army general; the last word is a huge shout. |
+| 0:35.3 | montage-1 | (voice-over) | Operation *Five-Star Hotel!* | Hyped, announcing a military mission, loud and energetic. |
+| 0:38.0 | montage-2 | (voice-over) | Generator? Na *side table* now. | Dry deadpan comedy, unimpressed. |
+| 0:40.8 | g-wagon | (voice-over) | Then we hear am... | Whispering, suspenseful, like something huge is coming. |
+| 0:42.9 | g-wagon | (voice-over) | *G-WAGON!* | Screams in shock and amazement, very loud. |
+| 0:44.6 | corolla | (voice-over) | Our own na grey *Corolla.* Two thousand and *four.* | Embarrassed and a little ashamed, quieter. |
+| 0:49.1 | corolla | (voice-over) | E dey start when e *feel like.* | Deadpan and resigned, comic timing. |
+| 0:52.1 | corolla | (voice-over) | *Chai.* | A pained sigh of pity. |
+| 0:53.9 | aunty-arrives | aunty | Hello *darlings!* Oh my goodness, it's so... *cosy.* | Imitating a snobbish aunty in an exaggerated fake posh British accent, sweet but disgusted, a pause before 'cosy'. |
+| 0:59.5 | cosy | junior | *Cosy.* Na so rich people dey talk *"small".* | Unimpressed, explaining to the audience with attitude and a knowing side-eye. |
+| 1:02.5 | aircon | wesley | Mummy, it's so *hot!* No *air con?* | Imitating a spoiled posh British boy, whiny and dramatic, fake British accent. |
+| 1:05.8 | aircon | junior | Air con dey. Na *the window.* | Savage deadpan, cool and confident. |
+| 1:08.7 | gifted | aunty | Wesley's in the *gifted programme.* Brilliant at *maths.* | Imitating the snobby aunty bragging, fake posh British accent, very proud. |
+| 1:11.9 | genius | mama | Junior na *genius!* E sabi maths pass *am!* | Imitating his mum, loud, competitive and boastful. |
+| 1:15.2 | count-money | (voice-over) | Genius? Me? I no sabi maths o. I sabi *count money.* | Panicked at first, then cheeky and proud at the end. |
+| 1:19.4 | round-1 | (voice-over) | Round one. Seven plus *eight.* | A dramatic game-show host, suspenseful. |
+| 1:22.4 | round-1 | wesley | *Fifteen.* | Imitating his posh nerdy cousin, smug and calm, British accent. |
+| 1:23.8 | round-1 | junior | Seventy-*eight!* | Shouts with total confidence even though he is completely wrong, loud. |
+| 1:25.5 | round-2 | (voice-over) | Twelve times *twelve.* | Game-show host, tense. |
+| 1:27.8 | round-2 | wesley | One hundred and... forty-*four.* | Imitating the posh cousin thinking, smug, British accent. |
+| 1:31.2 | round-2 | junior | Abeg... wetin be *"times"?* | Genuinely confused and annoyed. |
+| 1:33.6 | lagos-mode | junior | *Enough.* Time to show them who be *real Lagos boy.* | Serious, intense, low and determined, like an action-movie hero before battle. |
+| 1:37.7 | round-3 | (voice-over) | Three hundred and forty-five times *twenty-seven.* Wesley still dey *count...* | Quick tense game-show question, then mocking at the end. |
+| 1:42.3 | round-3 | junior | *Nine thousand,* three hundred and *fifteen!* | Explodes in triumph, loud, like scoring the winning goal. |
+| 1:46.2 | final | (voice-over) | Last one. Spell *"necessary".* | Very tense and dramatic, like the final question for a million naira. |
+| 1:48.6 | final | (voice-over) | I whisper to my *phone...* | Whispering, sneaky and conspiratorial. |
+| 1:50.8 | final | (voice-over) | *N! E! C! E! S! S! A! R! Y!* | Imitating a flat robotic phone voice, loud, one letter at a time. |
+| 1:54.7 | busted | wesley | Mummy, his *nappy* is talking. | Imitating the posh cousin, horrified and confused, British accent. |
+| 1:57.3 | busted | aunty | *Cheating!* This is what happens in *these places!* | Imitating the snobby aunty, outraged and disgusted, fake posh British accent. |
+| 2:00.2 | busted | mama | *JUNIOR!!!* | Imitating his furious mother screaming his name at the top of her lungs. |
+| 2:02.3 | rental | (voice-over) | Then Aunty phone ring. On *speaker.* | Storyteller building suspense. |
+| 2:05.0 | rental | (voice-over) | Madam! Your *three hours* don finish o! Bring my *G-Wagon* back *NOW!* | Imitating an angry Lagos car-hire man shouting down the phone, loud and rough. |
+| 2:10.7 | accent-drop | aunty | Emeka, *I dey come!* Abeg *no shout!* | Imitating the aunty with her British accent suddenly gone, panicking in pure Nigerian Pidgin. |
+| 2:13.9 | accent-drop | wesley | Mummy, you said the car was *ours.* | Imitating the posh cousin, small and betrayed, British accent. |
+| 2:17.2 | ending | junior | *Hired G-Wagon...* and na *ME* she dey call cheat? | Laughing in disbelief, outraged and amused, big stress on 'ME'. |
+| 2:21.5 | ending | papa | *MAN U!!!* | Imitating his dad screaming in agony at the TV. |
+| 2:23.2 | ending | junior | Lagos boy *one.* London *zero.* | Proud and victorious, a mic-drop finish. |
+
+
+---
+
+# v1 (cast of voices)
 
 ## Logline
 Junior's family is broke but proud. Then Mama's rich sister lands from London in a G-Wagon with her "gifted" son Wesley. Aunty turns a visit into a maths battle, so Junior, a real Lagos boy, cheats with his phone. He wins, until the phone spells "necessary" out loud. Then Aunty's own big lie is exposed.

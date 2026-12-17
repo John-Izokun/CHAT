@@ -12,6 +12,8 @@ import numpy as np
 
 SR = 48000
 rng = np.random.default_rng(7)
+# voice / sfx / music gains and how far music ducks under a line. MIX="1,0.34,0.22,0.3" for a voice-forward mix.
+LEVELS = dict(zip(('voice', 'fx', 'music', 'duck'), map(float, os.environ.get('MIX', '0.9,0.42,0.3,0.42').split(','))))
 
 
 # ---------------------------------------------------------------- helpers
@@ -250,6 +252,47 @@ def sfx_spray():
     return norm(fft_filter(noise(d), 3000, 12000) * np.minimum(1, t_axis(d) / 0.03) * np.minimum(1, (d - t_axis(d)) / 0.1), 0.5)
 
 
+def tail_reverb(x, secs=1.6, wet=0.35):
+    """Cheap hall: convolve with a decaying, darkened noise burst."""
+    ir = fft_filter(noise(secs), 120, 5000) * expdec(secs, secs / 4.5, 0.004)
+    ir /= np.sqrt(np.sum(ir ** 2)) + 1e-9
+    n = len(x) + len(ir)
+    y = np.fft.irfft(np.fft.rfft(x, n) * np.fft.rfft(ir, n), n)
+    return np.concatenate([x, np.zeros(len(ir))]) + wet * norm(y, np.max(np.abs(x)))
+
+
+# cinematic stings (trailer-style): braam = huge low brass hit, riser = tension sweep into a cut, hit = impact + hall
+def sfx_braam():
+    d = 2.6
+    t = t_axis(d)
+    x = sum(g * saw(f, d) for f, g in ((55, 1.0), (55.6, 0.9), (82.4, 0.6), (110, 0.5), (110.9, 0.35)))
+    x = fft_filter(np.tanh(1.8 * x), 30, 700)
+    env = np.minimum(1, t / 0.06) * np.exp(-np.maximum(0, t - 0.25) / 0.9)
+    sub = sine(lambda tt: 41 + 20 * np.exp(-tt / 0.1), d) * expdec(d, 0.9, 0.01)
+    return norm(tail_reverb(x * env + 0.8 * sub, 2.0, 0.3), 0.95)
+
+
+def sfx_riser():
+    d = 1.6
+    t = t_axis(d)
+    x = noise(d)
+    out = np.zeros_like(x)
+    seg = int(0.02 * SR)
+    for i in range(0, len(x), seg):  # band of noise sliding up
+        f0 = 300 * (12 ** (i / len(x)))
+        out[i:i + seg] = fft_filter(x[i:i + seg], f0 * 0.6, f0 * 1.8)
+    tone = sine(lambda tt: 180 * (8 ** (tt / d)), d)
+    env = (t / d) ** 2.2
+    return norm((out + 0.25 * tone) * env, 0.75)
+
+
+def sfx_hit():
+    out = sfx_boom() * 0.9
+    burst = fft_filter(noise(0.5), 60, 4000) * expdec(0.5, 0.09, 0.001)
+    place(out, 0.55 * norm(burst), 0)
+    return norm(tail_reverb(out, 1.8, 0.4), 0.95)
+
+
 SFX = {k[4:]: v for k, v in globals().items() if k.startswith('sfx_')}
 
 
@@ -388,7 +431,7 @@ def build_music(cues, dur, dialog):
     m = int(dur * cr) + 1
     target = np.ones(m)
     for d in dialog:
-        target[int(d['t0'] * cr):int(d['t1'] * cr)] = 0.42
+        target[int(d['t0'] * cr):int(d['t1'] * cr)] = LEVELS['duck']
     env = one_pole(target, 1 - np.exp(-1 / (0.35 * cr)), 1 - np.exp(-1 / (0.05 * cr)))
     duck = np.interp(np.arange(n) / SR, np.arange(m) / cr, env)
     # gentle fade-out over the last 1.5 s
@@ -417,11 +460,12 @@ def main():
             cache[name] = SFX[name]()
         place(fx, cache[name], c['t'], c.get('gain', 1))
     music = build_music(cues['music'], dur, cues['dialog'])
-    mix = 0.9 * voice + 0.42 * fx + 0.3 * music
+    L = LEVELS
+    mix = L['voice'] * voice + L['fx'] * fx + L['music'] * music
     mix = np.tanh(mix * 1.1) / np.tanh(1.1)  # soft clip any stacked peaks
     raw = os.path.join(bdir, 'mix_raw.wav')
     write_wav(raw, mix * 0.95)
-    for name, x in (('stem_voice.wav', voice), ('stem_fx.wav', fx * 0.42), ('stem_music.wav', music * 0.3)):
+    for name, x in (('stem_voice.wav', voice), ('stem_fx.wav', fx * L['fx']), ('stem_music.wav', music * L['music'])):
         write_wav(os.path.join(bdir, name), x)
     out = os.path.join(bdir, 'mix.wav')
     # loudness for phones / TikTok
