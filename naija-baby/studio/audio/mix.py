@@ -7,7 +7,7 @@ Reads build/<ep>/cues.json (written by render-episode.cjs: dialogue placement, s
 Everything is generated here with numpy, so there are no sample files or licences to worry about.
 Music styles: groove (light afrobeats), tense (quiz clock), hype (four-on-the-floor), flex (amapiano log drum), off.
 """
-import json, os, subprocess, sys, wave
+import json, os, re, subprocess, sys, wave
 import numpy as np
 
 SR = 48000
@@ -462,14 +462,23 @@ def main():
     music = build_music(cues['music'], dur, cues['dialog'])
     L = LEVELS
     mix = L['voice'] * voice + L['fx'] * fx + L['music'] * music
-    mix = np.tanh(mix * 1.1) / np.tanh(1.1)  # soft clip any stacked peaks
+    clean = os.environ.get('MASTER') == 'clean'  # for a raw voice: no soft clip, no dynamic loudness processing
+    if not clean: mix = np.tanh(mix * 1.1) / np.tanh(1.1)  # soft clip any stacked peaks
     raw = os.path.join(bdir, 'mix_raw.wav')
-    write_wav(raw, mix * 0.95)
+    write_wav(raw, mix * (0.5 if clean else 0.95))
     for name, x in (('stem_voice.wav', voice), ('stem_fx.wav', fx * L['fx']), ('stem_music.wav', music * L['music'])):
         write_wav(os.path.join(bdir, name), x)
     out = os.path.join(bdir, 'mix.wav')
     # loudness for phones / TikTok
-    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', raw, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', str(SR), out], check=True)
+    if clean:
+        # one fixed gain to reach -14 LUFS, then a look-ahead limiter that only touches the few peaks above -1.5 dBTP
+        m = subprocess.run(['ffmpeg', '-v', 'info', '-i', raw, '-af', 'ebur128=framelog=quiet', '-f', 'null', '-'], capture_output=True, text=True).stderr
+        lufs = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', m)[-1])
+        gain = -14 - lufs
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', raw, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.84:attack=4:release=60:level=false', '-ar', str(SR), out], check=True)
+        print(f'  clean master: {lufs:.1f} LUFS, fixed gain {gain:+.1f} dB')
+    else:
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', raw, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', str(SR), out], check=True)
     print(f'wrote {out}  ({dur:.1f}s, {len(cues["dialog"])} lines, {len(cues["sfx"])} sfx, {len(cues["music"])} music cues)')
 
 

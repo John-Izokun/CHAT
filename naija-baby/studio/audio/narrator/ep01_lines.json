@@ -49,6 +49,21 @@
   ["e4", "MAN U!", "Imitating his dad screaming in agony at the TV."],
   ["e2", "Lagos boy one. London zero.", "Proud and victorious, a mic-drop finish."]
  ],
+ "scenes": {
+  "open": ["o1", "o2", "o3"],
+  "papa": ["m1", "p2", "p1"],
+  "call": ["c2", "c3", "c4"],
+  "clean": ["cl1", "cl2", "mo1", "mo2"],
+  "gwagon": ["g1", "g2", "co1", "co2", "co3"],
+  "arrive": ["a2", "cz1", "ac1", "ac2"],
+  "gifted": ["gi1", "ge1", "cm1"],
+  "quiz": ["r1a", "r1b", "r1c", "r2a", "r2b", "r2c"],
+  "lagos": ["l1", "r3a", "r3b"],
+  "final": ["f1", "f2", "f3"],
+  "busted": ["b2", "b3", "b4"],
+  "rental": ["rn1", "rn2", "ad2", "ad3"],
+  "ending": ["e1", "e4", "e2"]
+ },
  "_cut": [
   ["mn1", "Woman, the match never finish!", "Imitating his dad, whiny, desperate and pleading."],
   ["mn2", "Your Man U don finish since!", "Imitating his mum: a sharp, savage, loud comeback."],

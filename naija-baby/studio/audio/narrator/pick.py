@@ -7,7 +7,7 @@ Per take: heard words (faster-whisper) vs the script, same-voice score against t
 encoder), pitch range (drama), pace, and a length check that catches the model rambling. Best take wins;
 --force id=k,id=k overrides by ear. Writes report.json with every take's numbers.
 """
-import argparse, difflib, glob, json, os, re, subprocess, sys
+import argparse, difflib, glob, json, os, re, shutil, subprocess, sys
 import numpy as np
 
 SR = 48000
@@ -72,6 +72,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--takes', required=True); ap.add_argument('--out', required=True); ap.add_argument('--anchor', help='reference voice; default: the centre of all takes (keeps the most typical timbre)')
     ap.add_argument('--lines', default=os.path.join(HERE, 'ep01_lines.json'))
+    ap.add_argument('--raw', action='store_true', help='keep each take exactly as generated: no tempo change, no pause squeezing, no resampling; pick whole scenes')
     ap.add_argument('--force', default=''); ap.add_argument('--max-wps', type=float, default=3.6); ap.add_argument('--min-wps', type=float, default=3.0); ap.add_argument('--max-pause', type=float, default=0.28)
     a = ap.parse_args()
     from faster_whisper import WhisperModel
@@ -87,7 +88,7 @@ def main():
         return _m[k]
     def emb(x):
         e = model('ve').embeds_from_wavs([x.astype(np.float32)], sample_rate=16000)[0]; return e / np.linalg.norm(e)
-    lines = json.load(open(a.lines))['lines']
+    L = json.load(open(a.lines)); lines = L['lines']
     cache = {p: load(p) for p in sorted(glob.glob(os.path.join(a.takes, '*_t*.wav')))}
     cf = os.path.join(a.takes, '_analysis.json')  # per-take embedding + transcript, keyed by file and mtime
     A = json.load(open(cf)) if os.path.exists(cf) else {}
@@ -104,7 +105,7 @@ def main():
         anchor = np.mean(long, 0); anchor /= np.linalg.norm(anchor)
     force = dict(kv.split('=') for kv in a.force.split(',') if kv)
     os.makedirs(a.out, exist_ok=True)
-    report = {}
+    report = {}; all_takes = {}
     for lid, text, direction in lines:
         takes = []
         for p in sorted(glob.glob(os.path.join(a.takes, f'{lid}_t*.wav'))):
@@ -126,7 +127,33 @@ def main():
                               range=round(rng, 1), wps=round(wps, 2), dur=round(dur, 2), ramble=round(ramble, 2), score=round(score, 3),
                               words=words))
         if not takes: print('MISSING', lid); continue
-        best = next((t for t in takes if str(t['k']) == force.get(lid)), None) or max(takes, key=lambda t: t['score'])
+        all_takes[lid] = takes
+    # raw mode: a scene was generated as one passage, so keep one take for the whole scene (the delivery flows);
+    # a line is swapped for another take only when it was clearly misheard and the other take was not
+    scene_pick = {}
+    if a.raw:
+        for name, ids in (L.get('scenes') or {}).items():
+            ks = set.intersection(*[{t['k'] for t in all_takes.get(i, [])} for i in ids]) if ids else set()
+            if not ks: continue
+            sc = {k: float(np.mean([next(t['score'] for t in all_takes[i] if t['k'] == k) for i in ids])) for k in ks}
+            kb = max(sc, key=sc.get)
+            for i in ids:
+                cur = next(t for t in all_takes[i] if t['k'] == kb); alt = max(all_takes[i], key=lambda t: t['acc'])
+                scene_pick[i] = alt['k'] if (cur['acc'] < 0.6 and alt['acc'] >= cur['acc'] + 0.25) else kb
+    for lid, text, direction in lines:
+        takes = all_takes.get(lid)
+        if not takes: continue
+        want_k = force.get(lid, str(scene_pick[lid]) if lid in scene_pick else None)
+        best = next((t for t in takes if str(t['k']) == want_k), None) or max(takes, key=lambda t: t['score'])
+        if a.raw:  # the generated audio, byte for byte, with ElevenLabs' own word times when the take has them
+            out = os.path.join(a.out, f'{lid}.wav'); shutil.copyfile(best['path'], out)
+            wj = best['path'][:-4] + '.json'
+            words = json.load(open(wj)) if os.path.exists(wj) else [{'w': w, 't0': round(s, 3), 't1': round(e, 3)} for w, s, e in best['words']]
+            json.dump(words, open(os.path.join(a.out, f'{lid}.json'), 'w'))
+            best['out_dur'] = best['dur']
+            report[lid] = dict(text=text, pick=best['k'], tempo=1.0, takes=[{k: v for k, v in t.items() if k not in ('words', 'path')} for t in takes])
+            print(f"{lid:4s} take {best['k']} score {best['score']:.2f} acc {best['acc']:.2f} sim {best['sim']:.2f} range {best['range']:4.1f} wps {best['wps']:.1f} raw | {best['heard']}", flush=True)
+            continue
         # pace: slow a rushed take down (formants kept); the reference POV videos sit around 2.5-3.5 words a second
         tempo = 1.0
         script = text if isinstance(text, str) else text[0]

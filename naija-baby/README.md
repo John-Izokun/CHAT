@@ -2,13 +2,14 @@
 
 A low-poly 3D baby sitcom in the style of the reference TikToks: faceted toy characters, warm lighting, a cheap-house set, captions that pop one phrase at a time and a countdown timer. The characters, world and jokes are our own. The baby, **Junior**, talks loud Lagos Pidgin.
 
-## ▶ Episode 1, one-narrator cut (v2): four versions
+## ▶ Episode 1, one-narrator cut (v2): five versions
 
 **Junior tells the whole story himself**, in first person, and does everybody's voice: Papa raging at Man U, Mama on the phone, posh Aunty Bisi and Wesley in a fake British accent, and Emeka shouting down the phone. That's how the reference POV videos work. One voice, and the mouths of whoever he's imitating move.
 
 | Version | Narrator | Video |
 |---|---|---|
-| **D · Nigerian Voice 2** (newest) | Your own ElevenLabs voice, "NIGERIAN VOICE 2": young, Pidgin-native, about 250 Hz with big swings. Each line is acted with ElevenLabs v3 emotion tags. 2:18 | [`art/video/ep01_v2_D_nigerian_voice_2.mp4`](art/video/ep01_v2_D_nigerian_voice_2.mp4) |
+| **E · Nigerian Voice 2, raw** (newest) | Your own ElevenLabs voice, "NIGERIAN VOICE 2", exactly as ElevenLabs generates it: whole scenes on the Eleven v4 model, no speed change, EQ or compression. 2:25 | [`art/video/ep01_v2_E_nigerian_voice_2_raw.mp4`](art/video/ep01_v2_E_nigerian_voice_2_raw.mp4) |
+| **D · Nigerian Voice 2, processed** (superseded by E) | The same voice on the older v3 model, one line per request, then sped up and compressed by the studio. It no longer sounded like the voice. 2:18 | [`art/video/ep01_v2_D_nigerian_voice_2.mp4`](art/video/ep01_v2_D_nigerian_voice_2.mp4) |
 | **A · Oga Junior** | Six-year-old Lagos boy: high, husky, bossy, full of attitude | [`art/video/ep01_v2_A_oga_junior.mp4`](art/video/ep01_v2_A_oga_junior.mp4) |
 | **B · Small Pikin** | Four-year-old toddler: tiny, squeaky, over-the-top dramatic | [`art/video/ep01_v2_B_small_pikin.mp4`](art/video/ep01_v2_B_small_pikin.mp4) |
 | **C · Trailer Boy** | Nine-year-old with a raspy, cinematic movie-trailer delivery | [`art/video/ep01_v2_C_trailer_boy.mp4`](art/video/ep01_v2_C_trailer_boy.mp4) |
@@ -16,7 +17,7 @@ A low-poly 3D baby sitcom in the style of the reference TikToks: faceted toy cha
 Hear A, B and C side by side in [`art/audio/ep01_v2_narrator_audition.mp3`](art/audio/ep01_v2_narrator_audition.mp3). One beep marks voice A, two beeps B, three beeps C. The same 14 lines play in each.
 
 What changed from v1, which you found too fast, too quiet and not Pidgin enough:
-- **One narrator, real acting.** Every line carries a direction such as *"imitating his mother wailing to the heavens"*, *"fake posh British accent, sweet but disgusted"* or *"whispering, suspenseful"*. A, B and C use voices designed from a text description with [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) (Apache-2.0, runs locally). D uses the voice you designed on ElevenLabs, on its `eleven_v3` model, with the directions written as audio tags (`[whispers]`, `[shouting]`, `[strong posh British accent]`). No one's real voice is cloned.
+- **One narrator, real acting.** Every line carries a direction such as *"imitating his mother wailing to the heavens"*, *"fake posh British accent, sweet but disgusted"* or *"whispering, suspenseful"*. A, B and C use voices designed from a text description with [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) (Apache-2.0, runs locally). D and E use the voice you designed on ElevenLabs, with the directions written as audio tags (`[whispers]`, `[shouting]`, `[posh British accent]`). No one's real voice is cloned.
 - **Slower.** v1 ran about 3.1 words a second, crammed together. v2 runs about 2.4 words a second with breathing room between lines (`gap` 0.22 s), close to the reference's phrasing.
 - **Louder.** Under the dialogue the voice now sits about 28 dB over the music, up from about 20 dB in v1. The voice also gets a harder compressor and presence chain (`hero` fx). The mix is still -14 LUFS for phones.
 - **More Pidgin.** The script is rewritten in Lagos Pidgin, and the voice description asks for a Yoruba-influenced Lagos accent.
@@ -38,7 +39,7 @@ Mama's rich sister arrives from London in a G-Wagon with her "gifted" son Wesley
 | `STYLE_GUIDE.md` | Breakdown of the reference style: format, geometry, face recipe, lighting, camera, captions/timer, story formula. |
 | `story/SERIES_BIBLE.md` | Show logline, worlds (poor house, mansion, juju cave, street), cast bios and catchphrases, running arcs, 7 episode ideas, Pidgin glossary. |
 | `story/EP01_LONDON_PEOPLE_DON_LAND.md` | **Episode 1** (the video): logline, cast and voices, beats, timed Pidgin script, glossary. |
-| `art/video/` | The rendered Episode 1 MP4s: four one-narrator versions (v2) and the original cast-of-voices cut (v1). |
+| `art/video/` | The rendered Episode 1 MP4s: five one-narrator versions (v2) and the original cast-of-voices cut (v1). |
 | `art/audio/` | v2 narrator audition (A, B and C side by side), and v1's before/after clip of the kid voices. |
 | `studio/episodes/ep01_v2.cjs` | Episode 1 v2 as data: every line, actor placement, camera move, gesture, overlay and sound cue. `ep01_v2_A/B/C.cjs` pick the narrator, and `ep01_junior.cjs` is v1. |
 | `studio/audio/narrator/` | The one-narrator voice: script with acting directions, generator, take picker, version builder. |
@@ -94,18 +95,18 @@ audio/narrator/make-version.sh A          # FORCE=o1=1,g2=0 to overrule a pick b
 python3 audio/narrator/audition.py out.mp3 build/voice-sets/A build/voice-sets/B build/voice-sets/C
 ```
 
-Version D swaps step 1 for ElevenLabs:
+Version E uses your ElevenLabs voice raw:
 
 ```bash
-python3 audio/narrator/eleven.py --set D --takes 2 --stability 0.5                  # takes 0-1, "natural"
-python3 audio/narrator/eleven.py --set D --takes 2 --first-take 2 --stability 0.0   # takes 2-3, "creative"
-python3 audio/narrator/eleven.py --only e4 --takes 4 --first-take 4 --text "[furious shout, deep voice] MAN U!!!"   # redo one line
-audio/narrator/make-version.sh D
+python3 audio/narrator/eleven.py --set E --takes 3      # every scene as one passage, 3 takes (about 7,500 credits)
+RAW=1 FORCE=cl2=0 MIX=1,0.34,0.18,0.28 audio/narrator/make-version.sh E
 ```
 
-- `eleven.py` keeps each line's words exactly as in `ep01_lines.json`, and its `TAGGED` table adds the acting as v3 audio tags. `ELEVEN_VOICE` picks another voice id.
-- The API key is not in the repo. In a Claude cloud session it is saved on the environment, and the network proxy adds it to requests to api.elevenlabs.io. Anywhere else, set `ELEVENLABS_API_KEY`.
-- A full pass of 4 takes per line costs about 3,200 ElevenLabs credits.
+- **Whole scenes, newest model.** `eleven.py` sends each scene of `ep01_lines.json` (`scenes`) as one passage to the Eleven v4 model. Measured with a speaker encoder against the voice's own ElevenLabs preview, scenes score 0.93 on average (0.88–0.97). Version D's single lines on v3 scored 0.85, and one-word lines drifted most.
+- **Cut by ElevenLabs' own timings.** The API returns the time of every character. The passage is cut into lines at the silence between them, and the same timings drive the captions and lip-sync.
+- **Nothing done to the voice.** `RAW=1` picks whole-scene takes (`pick.py --raw`), copies the audio byte for byte, and builds with no tempo change, EQ, compression, clipping or per-line effects (`raw: true` on the voice in the episode file). Each line only gets a level change of at most 6 dB. The master is one fixed gain to -14 LUFS plus a limiter that leaves 84% of the speech untouched (`MASTER=clean` in `mix.py`).
+- **Acting.** The words are exactly the script's. `TAGGED` adds the direction as audio tags, which v4 follows: whispers come out quiet, shouts reach 350–430 Hz and deadpan lines drop to about 120 Hz. Avoid tags that name a sound: "[barking orders]" made the voice bark.
+- **Key.** The API key is not in the repo. In a Claude cloud session it is saved on the environment, and the network proxy adds it to requests to api.elevenlabs.io. Anywhere else, set `ELEVENLABS_API_KEY`. `ELEVEN_VOICE` and `ELEVEN_MODEL` pick another voice or model.
 
 - `narrator.py` gives the model the narrator's description (the `VOICES` entry: age, timbre, attitude, Lagos accent, pace) plus the line's acting direction. A line's text can be a list of alternative spellings, one per take (`["Nawa o!", "Nawaa o!", "Na-wa o!"]`).
 - `pick.py` scores every take with no human ear:

@@ -1,6 +1,6 @@
 # OGA PIKIN · Episode 1 — "London People Don Land"
 
-**v2, one narrator (current):** about 2:18–2:27, four versions with different narrators (A, B, C, D). Junior narrates in first person and does every character's voice. Videos: [`D · Nigerian Voice 2`](../art/video/ep01_v2_D_nigerian_voice_2.mp4) · [`A · Oga Junior`](../art/video/ep01_v2_A_oga_junior.mp4) · [`B · Small Pikin`](../art/video/ep01_v2_B_small_pikin.mp4) · [`C · Trailer Boy`](../art/video/ep01_v2_C_trailer_boy.mp4)
+**v2, one narrator (current):** about 2:18–2:27, five versions with different narrators (A–E). Junior narrates in first person and does every character's voice. Videos: [`E · Nigerian Voice 2, raw`](../art/video/ep01_v2_E_nigerian_voice_2_raw.mp4) · [`D · Nigerian Voice 2, processed`](../art/video/ep01_v2_D_nigerian_voice_2.mp4) · [`A · Oga Junior`](../art/video/ep01_v2_A_oga_junior.mp4) · [`B · Small Pikin`](../art/video/ep01_v2_B_small_pikin.mp4) · [`C · Trailer Boy`](../art/video/ep01_v2_C_trailer_boy.mp4)
 **v1, cast of voices:** 1:59 (118.6 s), [`ep01_london_people_don_land.mp4`](../art/video/ep01_london_people_don_land.mp4)
 **Source of truth:** `studio/episodes/ep01_v2.cjs` (v2) and `studio/episodes/ep01_junior.cjs` (v1). The narrator's lines and acting directions are in `studio/audio/narrator/ep01_lines.json`. Vertical 1080×1920, Nigerian Pidgin.
 
@@ -11,7 +11,8 @@ Junior tells it like gist to his followers. "Mouth" is whose lips move: when Jun
 - **A · Oga Junior:** a six-year-old Lagos boy. Bright and high, with a husky, raspy edge. Bossy, cheeky and dramatic, like a Nollywood child star.
 - **B · Small Pikin:** a four-year-old toddler. Tiny and squeaky, cartoon-baby dramatic, with big emotional swings.
 - **C · Trailer Boy:** a nine-year-old with a warm, raspy, slightly deep voice and movie-trailer intensity.
-- **D · Nigerian Voice 2:** the user's own voice, designed on ElevenLabs and acted on `eleven_v3`. Each "How" direction becomes audio tags (`studio/audio/narrator/eleven.py`).
+- **D · Nigerian Voice 2, processed:** the user's own ElevenLabs voice on `eleven_v3`, line by line, then sped up and compressed. Superseded by E.
+- **E · Nigerian Voice 2, raw:** the same voice on `eleven_v4`, a whole scene per request, used exactly as generated. Each "How" direction becomes audio tags (`studio/audio/narrator/eleven.py`).
 
 A, B and C share the same accent note: unmistakably Nigerian, Yoruba-influenced Lagos English, syllable-timed and sing-song, with "th" said as "t" or "d".
 

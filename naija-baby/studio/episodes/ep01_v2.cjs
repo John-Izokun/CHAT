@@ -363,5 +363,6 @@ const shots = [
 
 const ep = { title: 'OGA PIKIN · Ep 1: London People Don Land', fps: 24, w: 1080, h: 1920, gap: 0.22, voices: VOICES, shots };
 // one episode, several narrator takes: episodes/ep01_v2_A.cjs etc. pick the voice set
-ep.withVoiceSet = (dir) => ({ ...ep, voices: { junior: { ...VOICES.junior, clips: dir } } });
+// extra: e.g. { raw: true } to use the clips exactly as generated (no voice effects at all)
+ep.withVoiceSet = (dir, extra = {}) => ({ ...ep, voices: { junior: { ...VOICES.junior, clips: dir, ...extra } } });
 module.exports = ep;

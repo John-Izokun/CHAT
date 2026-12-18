@@ -116,12 +116,19 @@ function writeWav(file, f32) {
 }
 for (const l of lines) {
   const speed = l.line.speed || l.v.speed || 1;  // final pace trim (formants kept), word timings follow
-  const chain = [speed !== 1 && `rubberband=tempo=${speed}:formant=preserved`, FX.base, l.v.fx && FX[l.v.fx], l.line.fx && FX[l.line.fx], l.line.whisper && FX.whisper].filter(Boolean).join(',');
+  // a raw voice (voices.<who>.raw) is used exactly as generated: no tempo, EQ, compression, clipping or per-line effects
+  const raw = !!l.v.raw;
+  const chain = raw ? 'anull' : [speed !== 1 && `rubberband=tempo=${speed}:formant=preserved`, FX.base, l.v.fx && FX[l.v.fx], l.line.fx && FX[l.line.fx], l.line.whisper && FX.whisper].filter(Boolean).join(',');
   const buf = decode(l.src, chain);
   let pcm = new Float32Array(buf.buffer, buf.byteOffset, buf.length / 4);
-  // peak-normalise to -1 dBFS (whispers stay quieter)
   let peak = 0; for (const x of pcm) peak = Math.max(peak, Math.abs(x));
-  const g = (l.line.whisper ? 0.45 : 0.89) / (peak || 1);
+  let g;
+  if (raw) {
+    // level only: bring the spoken part towards -19 dBFS RMS, by at most 6 dB either way, never past the peak ceiling
+    let sq = 0, n = 0; for (const x of pcm) if (Math.abs(x) > 0.01) { sq += x * x; n++; }
+    const rms = Math.sqrt(sq / Math.max(n, 1)) || 1e-4;
+    g = Math.min(Math.max(Math.pow(10, -19 / 20) / rms, 0.5), 2, 0.97 / (peak || 1));
+  } else g = (l.line.whisper ? 0.45 : 0.89) / (peak || 1);  // peak-normalise to -1 dBFS (whispers stay quieter)
   pcm = pcm.map(x => x * g);
   const thr = 0.02; let a = 0, b = pcm.length - 1;
   while (a < pcm.length && Math.abs(pcm[a]) < thr) a++;
