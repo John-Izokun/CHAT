@@ -4,6 +4,7 @@
 //   node render-episode.cjs episodes/ep01_junior.cjs --preview    one still per line -> build/<ep>/preview/
 //   options: --shots id1,id2   --scale 0.5   --workers 3   --no-mux   --cues (only write build/<ep>/cues.json)
 //            --fix-heads (re-render only the overlay-free opening frames of each shot)
+//            --resume (skip frames already rendered, e.g. after an interrupted render)
 // Needs build/<ep>/timeline.json (node build-audio.cjs) first.
 const http = require('http');
 const fs = require('fs');
@@ -141,6 +142,11 @@ async function worker(url, jobs, outDir, log) {
   await browser.close();
 }
 
+// a finished JPEG ends with the FFD9 marker; a render killed mid-write leaves a truncated file
+function jpegDone(p) {
+  try { const b = fs.readFileSync(p); return b.length > 2000 && b[b.length - 2] === 0xff && b[b.length - 1] === 0xd9; } catch { return false; }
+}
+
 // sound cues for audio/mix.py: sfx + music sections (absolute seconds), plus a pop for each pop-up graphic
 function writeCues() {
   const sfx = [], music = [];
@@ -179,8 +185,9 @@ function writeCues() {
     let frames = times.map(x => ({ file: x.file, data: frameData(s, st, spec, caps, x.t) }));
     // --fix-heads: re-render only each shot's opening frames that show no overlay (repairs stale-caption frames)
     if (opt('fix-heads', false)) { const k = frames.findIndex(f => f.data.overlays.length); frames = frames.slice(0, k < 0 ? frames.length : k); }
+    if (opt('resume', false)) frames = frames.filter(f => !jpegDone(path.join(outDir, f.file)));
     return { id: s.id, spec, frames };
-  });
+  }).filter(j => j.frames.length);
   const N = Math.min(+opt('workers', 3), jobs.length);
   const queues = Array.from({ length: N }, () => ({ load: 0, jobs: [] }));
   [...jobs].sort((a, b) => b.frames.length - a.frames.length).forEach(j => { const q = queues.reduce((m, q) => q.load < m.load ? q : m); q.jobs.push(j); q.load += j.frames.length + 30; });
