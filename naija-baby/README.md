@@ -2,20 +2,21 @@
 
 A low-poly 3D baby sitcom in the style of the reference TikToks: faceted toy characters, warm lighting, a cheap-house set, captions that pop one phrase at a time and a countdown timer. The characters, world and jokes are our own. The baby, **Junior**, talks loud Lagos Pidgin.
 
-## ▶ Episode 1, one-narrator cut (v2): three versions
+## ▶ Episode 1, one-narrator cut (v2): four versions
 
 **Junior tells the whole story himself**, in first person, and does everybody's voice: Papa raging at Man U, Mama on the phone, posh Aunty Bisi and Wesley in a fake British accent, and Emeka shouting down the phone. That's how the reference POV videos work. One voice, and the mouths of whoever he's imitating move.
 
 | Version | Narrator | Video |
 |---|---|---|
+| **D · Nigerian Voice 2** (newest) | Your own ElevenLabs voice, "NIGERIAN VOICE 2": young, Pidgin-native, about 250 Hz with big swings. Each line is acted with ElevenLabs v3 emotion tags. 2:18 | [`art/video/ep01_v2_D_nigerian_voice_2.mp4`](art/video/ep01_v2_D_nigerian_voice_2.mp4) |
 | **A · Oga Junior** | Six-year-old Lagos boy: high, husky, bossy, full of attitude | [`art/video/ep01_v2_A_oga_junior.mp4`](art/video/ep01_v2_A_oga_junior.mp4) |
 | **B · Small Pikin** | Four-year-old toddler: tiny, squeaky, over-the-top dramatic | [`art/video/ep01_v2_B_small_pikin.mp4`](art/video/ep01_v2_B_small_pikin.mp4) |
 | **C · Trailer Boy** | Nine-year-old with a raspy, cinematic movie-trailer delivery | [`art/video/ep01_v2_C_trailer_boy.mp4`](art/video/ep01_v2_C_trailer_boy.mp4) |
 
-Hear all three side by side in [`art/audio/ep01_v2_narrator_audition.mp3`](art/audio/ep01_v2_narrator_audition.mp3). One beep marks voice A, two beeps B, three beeps C. The same 14 lines play in each.
+Hear A, B and C side by side in [`art/audio/ep01_v2_narrator_audition.mp3`](art/audio/ep01_v2_narrator_audition.mp3). One beep marks voice A, two beeps B, three beeps C. The same 14 lines play in each.
 
 What changed from v1, which you found too fast, too quiet and not Pidgin enough:
-- **One narrator, real acting.** Every line carries a direction such as *"imitating his mother wailing to the heavens"*, *"fake posh British accent, sweet but disgusted"* or *"whispering, suspenseful"*. The voices are designed from a text description with [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) (Apache-2.0, runs locally). No one's real voice is cloned.
+- **One narrator, real acting.** Every line carries a direction such as *"imitating his mother wailing to the heavens"*, *"fake posh British accent, sweet but disgusted"* or *"whispering, suspenseful"*. A, B and C use voices designed from a text description with [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) (Apache-2.0, runs locally). D uses the voice you designed on ElevenLabs, on its `eleven_v3` model, with the directions written as audio tags (`[whispers]`, `[shouting]`, `[strong posh British accent]`). No one's real voice is cloned.
 - **Slower.** v1 ran about 3.1 words a second, crammed together. v2 runs about 2.4 words a second with breathing room between lines (`gap` 0.22 s), close to the reference's phrasing.
 - **Louder.** Under the dialogue the voice now sits about 28 dB over the music, up from about 20 dB in v1. The voice also gets a harder compressor and presence chain (`hero` fx). The mix is still -14 LUFS for phones.
 - **More Pidgin.** The script is rewritten in Lagos Pidgin, and the voice description asks for a Yoruba-influenced Lagos accent.
@@ -37,7 +38,7 @@ Mama's rich sister arrives from London in a G-Wagon with her "gifted" son Wesley
 | `STYLE_GUIDE.md` | Breakdown of the reference style: format, geometry, face recipe, lighting, camera, captions/timer, story formula. |
 | `story/SERIES_BIBLE.md` | Show logline, worlds (poor house, mansion, juju cave, street), cast bios and catchphrases, running arcs, 7 episode ideas, Pidgin glossary. |
 | `story/EP01_LONDON_PEOPLE_DON_LAND.md` | **Episode 1** (the video): logline, cast and voices, beats, timed Pidgin script, glossary. |
-| `art/video/` | The rendered Episode 1 MP4s: three one-narrator versions (v2) and the original cast-of-voices cut (v1). |
+| `art/video/` | The rendered Episode 1 MP4s: four one-narrator versions (v2) and the original cast-of-voices cut (v1). |
 | `art/audio/` | v2 narrator audition (A, B and C side by side), and v1's before/after clip of the kid voices. |
 | `studio/episodes/ep01_v2.cjs` | Episode 1 v2 as data: every line, actor placement, camera move, gesture, overlay and sound cue. `ep01_v2_A/B/C.cjs` pick the narrator, and `ep01_junior.cjs` is v1. |
 | `studio/audio/narrator/` | The one-narrator voice: script with acting directions, generator, take picker, version builder. |
@@ -92,6 +93,19 @@ cd studio
 audio/narrator/make-version.sh A          # FORCE=o1=1,g2=0 to overrule a pick by ear; AUDIO_ONLY=1 to skip the video
 python3 audio/narrator/audition.py out.mp3 build/voice-sets/A build/voice-sets/B build/voice-sets/C
 ```
+
+Version D swaps step 1 for ElevenLabs:
+
+```bash
+python3 audio/narrator/eleven.py --set D --takes 2 --stability 0.5                  # takes 0-1, "natural"
+python3 audio/narrator/eleven.py --set D --takes 2 --first-take 2 --stability 0.0   # takes 2-3, "creative"
+python3 audio/narrator/eleven.py --only e4 --takes 4 --first-take 4 --text "[furious shout, deep voice] MAN U!!!"   # redo one line
+audio/narrator/make-version.sh D
+```
+
+- `eleven.py` keeps each line's words exactly as in `ep01_lines.json`, and its `TAGGED` table adds the acting as v3 audio tags. `ELEVEN_VOICE` picks another voice id.
+- The API key is not in the repo. In a Claude cloud session it is saved on the environment, and the network proxy adds it to requests to api.elevenlabs.io. Anywhere else, set `ELEVENLABS_API_KEY`.
+- A full pass of 4 takes per line costs about 3,200 ElevenLabs credits.
 
 - `narrator.py` gives the model the narrator's description (the `VOICES` entry: age, timbre, attitude, Lagos accent, pace) plus the line's acting direction. A line's text can be a list of alternative spellings, one per take (`["Nawa o!", "Nawaa o!", "Na-wa o!"]`).
 - `pick.py` scores every take with no human ear:
