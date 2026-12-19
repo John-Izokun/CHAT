@@ -5,10 +5,13 @@
 //   options: --shots id1,id2   --scale 0.5   --workers 3   --no-mux   --cues (only write build/<ep>/cues.json)
 //            --fix-heads (re-render only the overlay-free opening frames of each shot)
 //            --resume (skip frames already rendered, e.g. after an interrupted render)
+//            --reuse (after a small change: shots identical to build/<ep>/timeline_prev.json take their frames from
+//                     build/<ep>/frames_prev/ instead of being rendered; build the timeline with --keep-phase)
 // Needs build/<ep>/timeline.json (node build-audio.cjs) first.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
 
@@ -170,6 +173,10 @@ function writeCues() {
   const shots = ep.shots.map((s, i) => ({ s, st: T.shots[i] })).filter(({ s }) => !only || only.includes(s.id));
   const outDir = path.join(BUILD, preview ? 'preview' : 'frames');
   fs.mkdirSync(outDir, { recursive: true });
+  const manifest = {}, reused = [];
+  const prevDir = path.join(BUILD, 'frames_prev'), prevTL = path.join(BUILD, 'timeline_prev.json'), prevMF = path.join(BUILD, 'frames_prev.json');
+  const prev = opt('reuse', false) && fs.existsSync(prevDir) && fs.existsSync(prevTL)
+    ? { dir: prevDir, T: JSON.parse(fs.readFileSync(prevTL, 'utf8')), manifest: fs.existsSync(prevMF) ? JSON.parse(fs.readFileSync(prevMF, 'utf8')) : null } : null;
   const jobs = shots.map(({ s, st }) => {
     if (st.id !== s.id) throw new Error('timeline out of date: run build-audio.cjs');
     const spec = buildShot(s, st);
@@ -186,6 +193,22 @@ function writeCues() {
     // --fix-heads: re-render only each shot's opening frames that show no overlay (repairs stale-caption frames)
     if (opt('fix-heads', false)) { const k = frames.findIndex(f => f.data.overlays.length); frames = frames.slice(0, k < 0 ? frames.length : k); }
     if (opt('resume', false)) frames = frames.filter(f => !jpegDone(path.join(outDir, f.file)));
+    const sig = crypto.createHash('md5').update(JSON.stringify([spec, caps, st.dur, st.lines])).digest('hex');
+    manifest[s.id] = sig;
+    if (prev && !preview && !opt('fix-heads', false)) {
+      // same shot, same content, same sub-frame phase: the old frames are exactly these frames, under shifted numbers
+      const o = prev.T.shots.find(x => x.id === s.id);
+      const same = o && (prev.manifest ? prev.manifest[s.id] === sig : JSON.stringify([o.dur, o.lines]) === JSON.stringify([st.dur, st.lines]));
+      if (same) {
+        const o0 = Math.round(o.start * FPS), o1 = Math.round((o.start + o.dur) * FPS);
+        const phase = Math.abs((o0 / FPS - o.start) - (f0 / FPS - st.start));
+        const src = (k) => path.join(prev.dir, `f${String(o0 + k).padStart(5, '0')}.jpg`);
+        if (o1 - o0 === f1 - f0 && phase < 2e-4 && times.every((_, k) => jpegDone(src(k)))) {
+          times.forEach((x, k) => fs.copyFileSync(src(k), path.join(outDir, x.file)));
+          reused.push(s.id); frames = [];
+        }
+      }
+    }
     return { id: s.id, spec, frames };
   }).filter(j => j.frames.length);
   const N = Math.min(+opt('workers', 3), jobs.length);
@@ -194,10 +217,15 @@ function writeCues() {
   const srv = await serve();
   const url = `http://127.0.0.1:${srv.address().port}/index.html`;
   const total = jobs.reduce((s, j) => s + j.frames.length, 0);
+  if (reused.length) console.log(`reused ${reused.length} unchanged shots from frames_prev`);
   console.log(`${preview ? 'preview' : 'render'}: ${jobs.length} shots, ${total} frames @ ${W}x${H}, ${N} workers`);
   const t0 = Date.now();
   await Promise.all(queues.map((q, i) => worker(url, q.jobs, outDir, m => console.log(`[w${i}] ${m}`))));
   srv.close();
+  if (!preview && !only && !opt('fix-heads', false)) {  // what the frames on disk were rendered from, for a later --reuse
+    fs.writeFileSync(path.join(BUILD, 'frames.json'), JSON.stringify(manifest));
+    fs.copyFileSync(path.join(BUILD, 'timeline.json'), path.join(BUILD, 'frames_timeline.json'));
+  }
   console.log(`done in ${((Date.now() - t0) / 60000).toFixed(1)} min`);
   if (preview || only || opt('no-mux', false) || opt('fix-heads', false)) return;
   const mix = path.join(BUILD, 'mix.wav');

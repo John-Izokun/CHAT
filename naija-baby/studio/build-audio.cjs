@@ -2,7 +2,10 @@
 // Voices -> timeline. Generates every spoken line (cached), cleans and trims it, lays the lines
 // out shot by shot, and writes build/<ep>/timeline.json with word timings and mouth levels per frame.
 // Then calls audio/mix.py to mix voices + SFX + music into build/<ep>/mix.wav.
-// Usage: node build-audio.cjs episodes/ep01_junior.cjs
+// Usage: node build-audio.cjs episodes/ep01_junior.cjs [--keep-phase]
+//   --keep-phase: when a timeline already exists, a shot whose length changed is padded so the change is a whole
+//   number of frames. Every other shot then moves by whole frames and its rendered frames can be reused
+//   (render-episode.cjs --reuse).
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -169,6 +172,10 @@ for (const l of lines) {
 
 // 3) timeline
 let cursor = 0;
+const TL = path.join(BUILD, 'timeline.json');
+// reference: the timeline the frames on disk were rendered with (render-episode.cjs writes frames_timeline.json)
+const prevTL = [path.join(BUILD, 'frames_timeline.json'), TL].find(f => fs.existsSync(f));
+const prevT = process.argv.includes('--keep-phase') && prevTL ? JSON.parse(fs.readFileSync(prevTL, 'utf8')) : null;
 const GAP = ep.gap ?? 0.045;  // between lines (v1: tight 0.045; the one-narrator cut breathes more)
 const T = { fps: FPS, shots: [] };
 const byShot = {};
@@ -181,11 +188,13 @@ for (const s of ep.shots) {
     t += l.dur + GAP;
     return o;
   });
-  const dur = +(t - GAP + (s.post ?? 0.2)).toFixed(3);
-  T.shots.push({ id: s.id, start: +cursor.toFixed(3), dur, lines: ls });
+  let dur = +(t - GAP + (s.post ?? 0.2)).toFixed(3);
+  const was = prevT && prevT.shots.find(x => x.id === s.id);
+  if (was) dur = Math.abs(dur - was.dur) < 5e-4 ? was.dur : +(was.dur + Math.ceil((dur - was.dur) * FPS - 1e-6) / FPS).toFixed(6);
+  T.shots.push({ id: s.id, start: +cursor.toFixed(6), dur, lines: ls });
   cursor += dur;
 }
-T.duration = +cursor.toFixed(3);
-fs.writeFileSync(path.join(BUILD, 'timeline.json'), JSON.stringify(T, null, 1));
+T.duration = +cursor.toFixed(6);
+fs.writeFileSync(TL, JSON.stringify(T, null, 1));
 console.log(`timeline: ${T.shots.length} shots, ${lines.length} lines, ${T.duration.toFixed(1)} s`);
 for (const s of T.shots) console.log(`  ${s.id.padEnd(18)} ${s.start.toFixed(1).padStart(6)}  ${s.dur.toFixed(2)}s`);

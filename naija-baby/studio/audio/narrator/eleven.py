@@ -30,7 +30,8 @@ UK = '[posh British accent]'
 
 # The script's words, unchanged, with audio tags for the acting. Tags are not spoken.
 TAGGED = {
-    'o1': '[shouting] NAWA O!',
+    # said the Pidgin way: three open syllables, 'waa' stretched and rising, like asking "what is this?!"
+    'o1': '[slow, amazed, questioning] Nah waaa o?!',
     'o2': '[proudly] My name na Junior. Lagos boy. I no dey dull.',
     'o3': '[excited, telling gist] Make I tell una wetin happen the day my London cousin land.',
     'm1': '[unimpressed] This one na my papa. Twenty years Man U fan.',
@@ -79,6 +80,8 @@ TAGGED = {
     'e2': '[proudly] Lagos boy one. London zero.',
 }
 TAG = re.compile(r'\[[^\]]*\]\s*')
+# where a line is respelled for the voice, the caption's words and how many spoken words each one covers
+CAPTION = {'o1': [('NAWA', 2), ('O!', 1)]}
 
 
 def curl(args, data=None):
@@ -183,6 +186,10 @@ def main():
             chars += len(text)
             os.makedirs(os.path.join(setdir, 'scenes'), exist_ok=True); save(os.path.join(setdir, 'scenes', f'{name}_t{k}.wav'), pcm)
             for i, (clip, words) in zip(lids, parts):
+                if i in CAPTION and sum(n for _, n in CAPTION[i]) == len(words):
+                    j, merged = 0, []
+                    for w, n in CAPTION[i]: merged.append({'w': w, 't0': words[j]['t0'], 't1': words[j + n - 1]['t1']}); j += n
+                    words = merged
                 save(os.path.join(out, f'{i}_t{k}.wav'), clip)
                 json.dump(words, open(os.path.join(out, f'{i}_t{k}.json'), 'w'))
             print(f'{name} t{k}: {len(pcm) / SR:.1f}s, {len(lids)} lines', flush=True)

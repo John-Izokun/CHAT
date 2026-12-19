@@ -8,7 +8,7 @@ A low-poly 3D baby sitcom in the style of the reference TikToks: faceted toy cha
 
 | Version | Narrator | Video |
 |---|---|---|
-| **E · Nigerian Voice 2, raw** (newest) | Your own ElevenLabs voice, "NIGERIAN VOICE 2", exactly as ElevenLabs generates it: whole scenes on the Eleven v4 model, no speed change, EQ or compression. 2:25 | [`art/video/ep01_v2_E_nigerian_voice_2_raw.mp4`](art/video/ep01_v2_E_nigerian_voice_2_raw.mp4) |
+| **E · Nigerian Voice 2, raw** (newest) | Your own ElevenLabs voice, "NIGERIAN VOICE 2", exactly as ElevenLabs generates it: whole scenes on the Eleven v4 model, no speed change, EQ or compression. No background music, only the sound effects. 2:25 | [`art/video/ep01_v2_E_nigerian_voice_2_raw.mp4`](art/video/ep01_v2_E_nigerian_voice_2_raw.mp4) |
 | **D · Nigerian Voice 2, processed** (superseded by E) | The same voice on the older v3 model, one line per request, then sped up and compressed by the studio. It no longer sounded like the voice. 2:18 | [`art/video/ep01_v2_D_nigerian_voice_2.mp4`](art/video/ep01_v2_D_nigerian_voice_2.mp4) |
 | **A · Oga Junior** | Six-year-old Lagos boy: high, husky, bossy, full of attitude | [`art/video/ep01_v2_A_oga_junior.mp4`](art/video/ep01_v2_A_oga_junior.mp4) |
 | **B · Small Pikin** | Four-year-old toddler: tiny, squeaky, over-the-top dramatic | [`art/video/ep01_v2_B_small_pikin.mp4`](art/video/ep01_v2_B_small_pikin.mp4) |
@@ -99,13 +99,16 @@ Version E uses your ElevenLabs voice raw:
 
 ```bash
 python3 audio/narrator/eleven.py --set E --takes 3      # every scene as one passage, 3 takes (about 7,500 credits)
-RAW=1 FORCE=cl2=0 MIX=1,0.34,0.18,0.28 audio/narrator/make-version.sh E
+RAW=1 FORCE=cl2=0,o1=10 MIX=1,0.34,0,0.28 audio/narrator/make-version.sh E     # MIX's third number is the music level: 0 = no music
+REUSE=1 RAW=1 FORCE=cl2=0,o1=10 MIX=1,0.34,0,0.28 audio/narrator/make-version.sh E   # after swapping one line: about 5 minutes
 ```
 
 - **Whole scenes, newest model.** `eleven.py` sends each scene of `ep01_lines.json` (`scenes`) as one passage to the Eleven v4 model. Measured with a speaker encoder against the voice's own ElevenLabs preview, scenes score 0.93 on average (0.88–0.97). Version D's single lines on v3 scored 0.85, and one-word lines drifted most.
 - **Cut by ElevenLabs' own timings.** The API returns the time of every character. The passage is cut into lines at the silence between them, and the same timings drive the captions and lip-sync.
 - **Nothing done to the voice.** `RAW=1` picks whole-scene takes (`pick.py --raw`), copies the audio byte for byte, and builds with no tempo change, EQ, compression, clipping or per-line effects (`raw: true` on the voice in the episode file). Each line only gets a level change of at most 6 dB. The master is one fixed gain to -14 LUFS plus a limiter that leaves 84% of the speech untouched (`MASTER=clean` in `mix.py`).
 - **Acting.** The words are exactly the script's. `TAGGED` adds the direction as audio tags, which v4 follows: whispers come out quiet, shouts reach 350–430 Hz and deadpan lines drop to about 120 Hz. Avoid tags that name a sound: "[barking orders]" made the voice bark.
+- **"Na wa o".** The opening is spelled for the voice as `Nah waaa o?!` so it comes out as three open syllables, slower (1.5 s, was 1.2 s) and questioning: a low "nah", a long "waaa" that rises, and the "o" coming down. Sources give the word as /ˈnɑːwɑː/ and say its tone carries the meaning, which can be "What is this?!". The caption still reads NAWA O! (`CAPTION` in `eleven.py` maps it onto the spoken syllables). The take in the video is `o1_t10`, chosen from 20 recorded variants.
+- **Fast changes.** `REUSE=1` rebuilds the timeline so a changed shot grows or shrinks by whole frames (`build-audio.cjs --keep-phase`). The renderer then copies the frames of every unchanged shot from the last render and renders only the shots that changed (`render-episode.cjs --reuse`).
 - **Key.** The API key is not in the repo. In a Claude cloud session it is saved on the environment, and the network proxy adds it to requests to api.elevenlabs.io. Anywhere else, set `ELEVENLABS_API_KEY`. `ELEVEN_VOICE` and `ELEVEN_MODEL` pick another voice or model.
 
 - `narrator.py` gives the model the narrator's description (the `VOICES` entry: age, timbre, attitude, Lagos accent, pace) plus the line's acting direction. A line's text can be a list of alternative spellings, one per take (`["Nawa o!", "Nawaa o!", "Na-wa o!"]`).
