@@ -1,0 +1,44 @@
+[
+ {
+  "option": 1,
+  "label": "slides_most",
+  "take": "lcp0",
+  "text_sent": "[heavy Nigerian Pidgin accent] [shouting, shocked and excited] na waa OHHHH!!",
+  "seconds": 1.97
+ },
+ {
+  "option": 2,
+  "label": "compact",
+  "take": "lcv0",
+  "text_sent": "[very thick Yoruba Nigerian accent] [shouting, shocked and excited] na waa OHHHH!!",
+  "seconds": 2.03
+ },
+ {
+  "option": 3,
+  "label": "loudest_oh",
+  "take": "cmv0",
+  "text_sent": "[very thick Yoruba Nigerian accent] [shouting, shocked and excited] Na waa, OHHHH!",
+  "seconds": 2.5
+ },
+ {
+  "option": 4,
+  "label": "strongest_accent",
+  "take": "ext0",
+  "text_sent": "[thick Nigerian accent] [excited, voice rising] Na waa OHHHH!",
+  "seconds": 1.85
+ },
+ {
+  "option": 5,
+  "label": "oh_rises",
+  "take": "exv0",
+  "text_sent": "[very thick Yoruba Nigerian accent] [excited, voice rising] Na waa OHHHH!",
+  "seconds": 1.96
+ },
+ {
+  "option": 6,
+  "label": "longest_oh",
+  "take": "elt0",
+  "text_sent": "[thick Nigerian accent] [shouting, shocked and excited] Na waa... OHHHH!",
+  "seconds": 2.43
+ }
+]
