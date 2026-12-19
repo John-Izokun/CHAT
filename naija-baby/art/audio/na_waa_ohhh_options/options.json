@@ -1,0 +1,44 @@
+[
+ {
+  "option": 1,
+  "label": "most_slide",
+  "take": "lo1",
+  "text_sent": "[shouting, shocked and excited] Na waa-ohhhh!",
+  "seconds": 1.74
+ },
+ {
+  "option": 2,
+  "label": "compact",
+  "take": "lc1",
+  "text_sent": "[shouting, shocked and excited] na waa OHHHH!!",
+  "seconds": 1.91
+ },
+ {
+  "option": 3,
+  "label": "loud_oh",
+  "take": "cm0",
+  "text_sent": "[shouting, shocked and excited] Na waa, OHHHH!",
+  "seconds": 2.22
+ },
+ {
+  "option": 4,
+  "label": "long_oh",
+  "take": "ex1",
+  "text_sent": "[excited, voice rising] Na waa OHHHH!",
+  "seconds": 1.94
+ },
+ {
+  "option": 5,
+  "label": "high_oh",
+  "take": "el1",
+  "text_sent": "[shouting, shocked and excited] Na waa... OHHHH!",
+  "seconds": 2.36
+ },
+ {
+  "option": 6,
+  "label": "high_oh_more_gap",
+  "take": "e20",
+  "text_sent": "[shouting, shocked and excited] Na waa... OHHHH!!",
+  "seconds": 2.21
+ }
+]
