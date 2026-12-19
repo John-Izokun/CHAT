@@ -1,0 +1,38 @@
+[
+ {
+  "option": 1,
+  "label": "shocked",
+  "text_sent": "[shouting, shocked and excited] NA WAAOH!",
+  "seconds": 1.37
+ },
+ {
+  "option": 2,
+  "label": "hyped",
+  "text_sent": "[hyped, impressed, shouting with joy] Na WAAAOH!",
+  "seconds": 1.59
+ },
+ {
+  "option": 3,
+  "label": "amazed_long",
+  "text_sent": "[amazed, thrilled, shouting] Na waaoooh!",
+  "seconds": 1.72
+ },
+ {
+  "option": 4,
+  "label": "vexed",
+  "text_sent": "[frustrated, angry, shouting] NA WAAOH!",
+  "seconds": 1.22
+ },
+ {
+  "option": 5,
+  "label": "questioning",
+  "text_sent": "[shouting with excitement, questioning] NA WAAOH?!",
+  "seconds": 1.26
+ },
+ {
+  "option": 6,
+  "label": "shocked_nah",
+  "text_sent": "[shouting, shocked and excited] Nah waaoh!",
+  "seconds": 1.45
+ }
+]
