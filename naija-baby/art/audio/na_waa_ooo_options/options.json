@@ -1,0 +1,56 @@
+[
+ {
+  "option": 1,
+  "label": "ooh_short",
+  "kind": "number 3 \"Na waa\" + new ending",
+  "ending_spelling": "OOO!",
+  "ending_take": "a0",
+  "ending_seconds": 0.67,
+  "heard_ending_as": "Ooh!"
+ },
+ {
+  "option": 2,
+  "label": "ooh_long_high",
+  "kind": "number 3 \"Na waa\" + new ending",
+  "ending_spelling": "OOOO!",
+  "ending_take": "b1",
+  "ending_seconds": 0.88,
+  "heard_ending_as": "Ooh!"
+ },
+ {
+  "option": 3,
+  "label": "flat_o_long",
+  "kind": "number 3 \"Na waa\" + new ending",
+  "ending_spelling": "ọọọ!",
+  "ending_take": "q0",
+  "ending_seconds": 0.78,
+  "heard_ending_as": "Oh!"
+ },
+ {
+  "option": 4,
+  "label": "flat_o_short",
+  "kind": "number 3 \"Na waa\" + new ending",
+  "ending_spelling": "Òòò!",
+  "ending_take": "g0",
+  "ending_seconds": 0.64,
+  "heard_ending_as": "Oh!"
+ },
+ {
+  "option": 5,
+  "label": "flat_o_slide",
+  "kind": "new whole take",
+  "ending_spelling": "Òòò!",
+  "ending_take": "g1",
+  "ending_seconds": 0.67,
+  "heard_ending_as": "Oh!"
+ },
+ {
+  "option": 6,
+  "label": "steady_o_slide",
+  "kind": "new whole take",
+  "ending_spelling": "ooo!",
+  "ending_take": "c1",
+  "ending_seconds": 0.6,
+  "heard_ending_as": "Oh!"
+ }
+]
