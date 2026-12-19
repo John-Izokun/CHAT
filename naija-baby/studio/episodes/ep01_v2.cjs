@@ -51,7 +51,7 @@ const shots = [
     id: 'open', set: 'parlour', pre: 0.1,
     actors: [{ id: 'junior', who: 'junior', at: [0.35, 0, 1.3], rot: 0.12, opts: { expr: 'angry' } }, PAPA_SOFA, MAMA_COOK],
     lines: [
-      J('o1', '*NAWA O!*', 'junior'),
+      J('o1', '*ABEG SHIFT!*', 'junior'),
       J('o2', 'My name na *Junior.* Lagos boy. I no dey *dull.*', 'junior'),
       J('o3', 'Make I tell una wetin happen the day my *London cousin* land.', 'junior'),
     ],
@@ -63,7 +63,7 @@ const shots = [
       { t: 0, id: 'junior', pose: 'armsUp' }, { t: 'L0e', id: 'junior', pose: 'akimbo', expr: 'chill' },
       { t: 'L1+1.2', id: 'junior', pose: 'point' }, { t: 'L2', id: 'junior', pose: 'idle', expr: 'smug' },
     ],
-    overlays: [{ t0: 'L0', t1: 'L0e', ...BIG('NAWA O!', 'green', { y: 0.15 }) }],
+    overlays: [{ t0: 'L0', t1: 'L0e', ...BIG('ABEG SHIFT!', 'green', { size: 1.05, y: 0.15 }) }],
   },
   // ───────────────────────── PAPA & THE FOOTBALL
   {
@@ -350,14 +350,16 @@ const shots = [
       J('e1', '*Hired G-Wagon...* and na *ME* she dey call cheat?', 'junior'),
       J('e4', '*MAN U!!!*', 'papa', { pause: 0.7 }),
       J('e2', 'Lagos boy *one.* London *zero.*', 'junior'),
+      J('e5', '*NA WA!*', 'junior', { pause: 0.4 }),  // the sign-off
     ],
-    cam: [K(0, JUNIOR_CLOSE(0.1)), K('L1-0.6', PAPA_POV, 'cut'), K('L2', JUNIOR_CLOSE(0, 1.55), 'cut')],
+    cam: [K(0, JUNIOR_CLOSE(0.1)), K('L1-0.6', PAPA_POV, 'cut'), K('L2', JUNIOR_CLOSE(0, 1.55), 'cut'), K('L3', JUNIOR_CLOSE(0, 1.55), 'move'), K('L3+0.35', JUNIOR_CLOSE(0, 1.3), 'move')],
     screen: [[0, 'MUN 0 - 4', "89'"], ['L1-0.5', 'MUN 0 - 5', "90'"]],
-    acts: [{ t: 'L1', id: 'papa', pose: 'armsUp', expr: 'scream' }, { t: 'L2', id: 'junior', pose: 'akimbo', expr: 'smug' }],
-    sfx: [['L1-0.5', 'crowd', 0.6], ['L2e', 'hit', 0.55]],
+    acts: [{ t: 'L1', id: 'papa', pose: 'armsUp', expr: 'scream' }, { t: 'L2', id: 'junior', pose: 'akimbo', expr: 'smug' },
+      { t: 'L3', id: 'junior', pose: 'shrug', expr: 'shock' }, { t: 'L3e+0.15', id: 'junior', pose: 'akimbo', expr: 'smug' }],
+    sfx: [['L1-0.5', 'crowd', 0.6], ['L3', 'hit', 0.6]],
     music: [[0, 'groove']],
-    shake: [['L1', 'L1+0.6', 0.05]],
-    overlays: [{ t0: 'L2e', t1: 'E+1', type: 'pill', text: 'FOLLOW FOR *PART 2*', x: 0.5, y: 0.86 }],
+    shake: [['L1', 'L1+0.6', 0.05], ['L3', 'L3+0.4', 0.04]],
+    overlays: [{ t0: 'L3e', t1: 'E+1', type: 'pill', text: 'FOLLOW FOR *PART 2*', x: 0.5, y: 0.86 }],
   },
 ];
 

@@ -16,11 +16,11 @@ Junior tells it like gist to his followers. "Mouth" is whose lips move: when Jun
 
 A, B and C share the same accent note: unmistakably Nigerian, Yoruba-influenced Lagos English, syllable-timed and sing-song, with "th" said as "t" or "d".
 
-The v2 cut drops two v1 scenes ("match never finish" and quiz round 4), so Junior goes into Lagos mode after losing twice. Trailer stings land on NAWA O!, G-WAGON!, Lagos mode, the final question, "JUNIOR!!!", the speakerphone twist and the last line.
+The v2 cut drops two v1 scenes ("match never finish" and quiz round 4), so Junior goes into Lagos mode after losing twice. The opening line was "NAWA O!" in versions A–D; from version E the episode opens with "ABEG SHIFT!" and ends on "NA WA!". Trailer stings land on the opening shout, G-WAGON!, Lagos mode, the final question, "JUNIOR!!!", the speakerphone twist and the last line.
 
 | Time | Shot | Mouth | Junior says | How |
 |---|---|---|---|---|
-| 0:00.1 | open | junior | *NAWA O!* | He explodes with a huge, outraged shout, like he cannot believe this life. Very loud, long 'o'. |
+| 0:00.1 | open | junior | *ABEG SHIFT!* | Bursting in, loud, bossy and cheeky, ordering everybody out of his way. |
 | 0:01.6 | open | junior | My name na *Junior.* Lagos boy. I no dey *dull.* | Proud swaggering introduction, punchy, a short pause after each phrase. |
 | 0:05.4 | open | junior | Make I tell una wetin happen the day my *London cousin* land. | Leaning in to tell juicy gist, conspiratorial, building suspense. |
 | 0:09.6 | match | (voice-over) | This one na my *papa.* Twenty years *Man U* fan. | Deadpan and unimpressed, with a little pity. |
@@ -67,6 +67,7 @@ The v2 cut drops two v1 scenes ("match never finish" and quiz round 4), so Junio
 | 2:17.2 | ending | junior | *Hired G-Wagon...* and na *ME* she dey call cheat? | Laughing in disbelief, outraged and amused, big stress on 'ME'. |
 | 2:21.5 | ending | papa | *MAN U!!!* | Imitating his dad screaming in agony at the TV. |
 | 2:23.2 | ending | junior | Lagos boy *one.* London *zero.* | Proud and victorious, a mic-drop finish. |
+| 2:26.5 | ending | junior | *NA WA!* | His sign-off: amazed at the whole wahala, loud, the 'waa' stretched. |
 
 
 ---

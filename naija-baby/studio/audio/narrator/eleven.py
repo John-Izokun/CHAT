@@ -30,8 +30,7 @@ UK = '[posh British accent]'
 
 # The script's words, unchanged, with audio tags for the acting. Tags are not spoken.
 TAGGED = {
-    # said the Pidgin way: three open syllables, 'waa' stretched and rising, like asking "what is this?!"
-    'o1': '[slow, amazed, questioning] Nah waaa o?!',
+    'o1': '[very thick Yoruba Nigerian accent] [shouting, shocked and excited] ABEG SHIFT!',
     'o2': '[proudly] My name na Junior. Lagos boy. I no dey dull.',
     'o3': '[excited, telling gist] Make I tell una wetin happen the day my London cousin land.',
     'm1': '[unimpressed] This one na my papa. Twenty years Man U fan.',
@@ -78,10 +77,11 @@ TAGGED = {
     'e1': '[laughing in disbelief] Hired G-Wagon... and na ME she dey call cheat?',
     'e4': '[furious shout] MAN U!!!',
     'e2': '[proudly] Lagos boy one. London zero.',
+    'e5': '[very thick Yoruba Nigerian accent] [shouting, shocked and excited] Na waa!',
 }
 TAG = re.compile(r'\[[^\]]*\]\s*')
 # where a line is respelled for the voice, the caption's words and how many spoken words each one covers
-CAPTION = {'o1': [('NAWA', 2), ('O!', 1)]}
+CAPTION = {}  # e.g. {'o1': [('NAWA', 2), ('O!', 1)]} for a line spelled 'Nah waaa o?!'
 
 
 def curl(args, data=None):
